@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import NewsList from '~/components/NewsList.astro';
+import { sortByDateDesc } from '~/lib/utils';
+
+const news = sortByDateDesc(await getCollection('news'));
+const years = [...new Set(news.map((n) => n.data.date.getUTCFullYear()))];
+---
+<Base title="news" description="News and updates from Shreya Sajid: papers, talks and milestones.">
+  <section class="section wrap page">
+    <a class="back label" href="/">← home</a>
+    <h1>news</h1>
+    <p class="muted intro">papers, milestones and other things worth a line.</p>
+    {years.map((y) => (
+      <section class="year" aria-labelledby={`y-${y}`}>
+        <h2 id={`y-${y}`} class="label">{y}</h2>
+        <NewsList items={news.filter((n) => n.data.date.getUTCFullYear() === y)} />
+      </section>
+    ))}
+  </section>
+</Base>
+
+<style>
+  h1 {
+    font-size: var(--step-4);
+    margin-top: var(--space-5);
+  }
+  .intro {
+    margin-block: var(--space-3) var(--space-7);
+  }
+  .year + .year {
+    margin-top: var(--space-7);
+  }
+  .year h2 {
+    font-weight: 400;
+    margin-bottom: var(--space-3);
+  }
+  .back {
+    text-decoration: none;
+  }
+</style>

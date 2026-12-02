@@ -1,0 +1,107 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isHome = path === '/';
+const items = [
+  { label: 'home', href: '/', current: isHome, cls: 'nav-home' },
+  { label: 'research', href: '/#research', current: path.startsWith('/research') },
+  { label: 'about', href: '/#about', current: false },
+  { label: 'cv', href: '/cv/', current: path === '/cv' },
+  { label: 'contact', href: '#contact', current: false },
+];
+---
+<header class="nav">
+  <nav class="wrap-wide nav-inner" aria-label="Main">
+    <a class="mark" href="/">
+      ss<span class="visually-hidden"> (Shreya Sajid), home</span>
+    </a>
+    <ul role="list" class="links">
+      {items.map((i) => (
+        <li class={i.cls}>
+          <a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.label}</a>
+        </li>
+      ))}
+    </ul>
+    <ThemeToggle />
+  </nav>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid transparent;
+  }
+  @supports (animation-timeline: scroll()) {
+    .nav {
+      animation: nav-line linear both;
+      animation-timeline: scroll();
+      animation-range: 0 80px;
+    }
+    @keyframes nav-line {
+      to {
+        border-bottom-color: var(--line);
+      }
+    }
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 4rem;
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.7rem;
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: -0.06em;
+    text-decoration: none;
+    transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .mark:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mark:hover {
+      transform: rotate(-6deg);
+    }
+  }
+  .links {
+    display: flex;
+    gap: clamp(0.15rem, 1vw, 0.5rem);
+    margin-left: auto;
+    font-size: var(--step--1);
+  }
+  .links a {
+    display: block;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .links a:hover,
+  .links a[aria-current='page'] {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  @media (max-width: 26rem) {
+    .nav-home {
+      display: none;
+    }
+    .links a {
+      padding-inline: 0.45rem;
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+{
+  "name": "shreyasajid.github.io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "linkcheck": "linkinator ./dist --recurse --skip \"shreyasajid.github.io\" --skip \"doi.org\" --verbosity error",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/geist-sans": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "linkinator": "^8.1.0",
+    "simple-icons": "^16.39.0",
+    "typescript": "^5.9.3"
+  }
+}

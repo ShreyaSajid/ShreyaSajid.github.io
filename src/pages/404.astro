@@ -1,0 +1,31 @@
+---
+import Base from '~/layouts/Base.astro';
+import TokenStrip from '~/components/TokenStrip.astro';
+---
+<Base title="page not found" description="This page doesn't exist." noindex>
+  <section class="section wrap lost">
+    <p class="label">error 404</p>
+    <h1>this page got pruned.</h1>
+    <p class="muted">it was probably one of the unimportant tokens. the rest of the site is still here.</p>
+    <div class="strip"><TokenStrip seed="404" variant="layers" /></div>
+    <p class="pill-row">
+      <a class="pill pill--primary" href="/">take me home</a>
+      <a class="pill" href="/#research">see research</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    padding-block: var(--space-9);
+  }
+  h1 {
+    font-size: var(--step-4);
+    margin-block: var(--space-3);
+  }
+  .strip {
+    aspect-ratio: 16 / 9;
+    max-width: 26rem;
+    margin-block: var(--space-6);
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import { profile } from '~/data/profile';
+import { isSet } from '~/lib/utils';
+
+const { links, email } = profile;
+type Item = { label: string; href: string; icon: IconName; external?: boolean };
+const all: Item[] = [
+  { label: 'github', href: links.github, icon: 'github', external: true },
+  { label: 'scholar', href: links.scholar, icon: 'scholar', external: true },
+  { label: 'linkedin', href: links.linkedin, icon: 'linkedin', external: true },
+  { label: 'cv', href: links.cv, icon: 'cv' },
+];
+const tiles = all.filter((t) => isSet(t.href));
+const year = new Date().getFullYear();
+---
+<footer id="contact" class="footer wrap-wide" aria-labelledby="contact-title">
+  <div class="tiles">
+    <a class="tile tile--hello" href={`mailto:${email}`}>
+      <span class="label">contact</span>
+      <span id="contact-title" class="hello">say hi <Icon name="arrow-up-right" /></span>
+      <span class="addr">{email}</span>
+    </a>
+    {tiles.map((t) => (
+      <a class="tile tile--icon" href={t.href} rel={t.external ? 'me noopener' : undefined}>
+        <Icon name={t.icon} />
+        <span class="label">{t.label}</span>
+      </a>
+    ))}
+  </div>
+
+  <p class="status">
+    <span><span class="label">currently</span> {profile.currently}</span>
+    <span><span class="label">previously</span> {profile.previously}</span>
+  </p>
+
+  <div class="bottom label">
+    <span>© {year} {profile.name.toLowerCase()}</span>
+    <span>built with astro · no trackers</span>
+    <a href="#top">back to top ↑</a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: var(--space-8) var(--space-6);
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--line);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-3);
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 8.5rem;
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-decoration: none;
+    transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .tile:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile:hover {
+      transform: translateY(-3px);
+    }
+  }
+  .tile--icon :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .tile--hello {
+    grid-column: span 2;
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .tile--hello .label {
+    color: color-mix(in srgb, var(--bg) 70%, var(--text));
+  }
+  .tile--hello:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .tile--hello:hover .label {
+    color: inherit;
+  }
+  .hello {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: var(--step-3);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .hello :global(svg) {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  .addr {
+    font-size: var(--step--1);
+    word-break: break-all;
+  }
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-6);
+    font-size: var(--step--1);
+  }
+  .status .label {
+    margin-right: 0.4em;
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-6);
+  }
+  .bottom a {
+    text-decoration: none;
+  }
+</style>

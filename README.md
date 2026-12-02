@@ -1,0 +1,193 @@
+# shreyasajid.github.io
+
+Personal research site of Shreya Sajid, built with [Astro](https://astro.build) and deployed to GitHub Pages.
+
+- Static HTML and CSS. The only JavaScript is two tiny inline scripts: the theme toggle and the BibTeX copy button. Everything works with JS off.
+- Content (papers, projects, news) lives in Markdown files under `src/content/`. Personal details live in `src/data/`.
+- Colors, type and spacing are all in **`src/styles/tokens.css`**.
+
+Open placeholders are listed in [`TODO.md`](TODO.md).
+
+---
+
+## Run it locally
+
+Requires Node.js 22.23+ or 24 (CI uses Node 24).
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+```
+
+Other scripts:
+
+| command             | what it does                                       |
+| ------------------- | -------------------------------------------------- |
+| `npm run build`     | builds the static site into `dist/`                |
+| `npm run preview`   | serves `dist/` locally                             |
+| `npm run check`     | type-checks `.astro`/`.ts` files                   |
+| `npm run linkcheck` | crawls `dist/` for broken links (run after build)  |
+
+---
+
+## Project layout
+
+```
+src/
+  content/
+    research/      one .md per paper    → /research/<file-name>/
+    projects/      one .md per project  → "other projects" cards
+    news/          one .md per news item
+  data/
+    profile.ts     name, tagline, links, bio, manifesto lines, footer one-liners
+    experience.ts  work + teaching timeline
+    education.ts   degrees
+  styles/
+    tokens.css     colors (light + dark), type scale, spacing  ← re-theme here
+    global.css     base styles
+  components/      Hero, Manifesto, ResearchCard, TokenStrip, Footer, ...
+  layouts/Base.astro   <head> (SEO, Open Graph), nav, footer
+  pages/           index, news, cv, 404, research/[slug]
+public/            served as-is: favicon, og.png, robots.txt, images/, cv/
+scripts/           make-assets.mjs + og.html (regenerate og.png and icons)
+```
+
+Any value that starts with `<TODO` (for example `code: '<TODO>'` or `scholar: '<TODO: SCHOLAR_URL>'`) counts as "not set" and is **hidden on the site**, so placeholders never show up as broken links.
+
+---
+
+## Add a paper
+
+Create `src/content/research/my-paper.md`. The file name becomes the URL (`/research/my-paper/`).
+
+```md
+---
+title: 'Full Paper Title: With Subtitle'
+shortTitle: MyPaper            # shown on the card; defaults to title
+authors:                       # in order; your name is highlighted automatically
+  - Shreya Sajid
+  - Co Author
+venue: arXiv preprint          # full venue (used for Scholar + BibTeX)
+venueShort: arXiv              # optional, shown on the card
+status: accepted at ICASSP 2027  # optional
+date: 2027-01-15
+oneLiner: One sentence on what it does and why it matters.
+arxiv: '2701.01234'            # just the id; PDF link is derived from it
+pdf: '<TODO>'                  # optional explicit PDF (URL or /papers/x.pdf in public/)
+code: https://github.com/ShreyaSajid/my-paper
+doi: 10.1234/abcd              # optional
+image: /images/research/my-paper.png  # optional key figure; replaces the token strip
+imageAlt: Diagram of the method
+featured: true                 # show on the home page
+order: 1                       # lower = earlier among featured papers
+# bibtex: |                    # optional: paste an exact entry to override the generated one
+#   @inproceedings{...}
+---
+
+The abstract goes here, in normal Markdown.
+```
+
+If you don't paste a `bibtex` entry, one is generated from these fields. Each paper page also carries Google Scholar `citation_*` meta tags built from the same fields.
+
+**Figures.** Put the image in `public/images/research/` and set `image:`. Until then, each card shows a "token strip": a decorative illustration of tokens being pruned across layers. It is seeded from the file name, so it looks the same on every build.
+
+To recognise more spellings of your name in author lists, add them to `authorNames` in `src/data/profile.ts`.
+
+## Add a news item
+
+Create `src/content/news/2027-01-something.md`. The file name only needs to be unique; ordering comes from `date`.
+
+```md
+---
+date: 2027-01-20
+text: MyPaper accepted at ICASSP 2027.
+link: /research/my-paper/      # optional, internal or external
+---
+```
+
+The home page shows the latest 5. `/news/` shows everything, grouped by year.
+
+## Add a project
+
+Create `src/content/projects/my-project.md`:
+
+```md
+---
+title: My project
+year: '2027'
+oneLiner: What it is, in one or two sentences.
+link: https://github.com/...   # optional; adds an ↗ and makes the card clickable
+image: /images/projects/x.png  # optional
+order: 4
+---
+```
+
+## Edit the bio, manifesto, links or timeline
+
+- `src/data/profile.ts`: tagline, hero line, manifesto lines, bio paragraphs, email, social links, and footer "currently / previously".
+- `src/data/experience.ts` and `src/data/education.ts`: the timeline, which appears on the home page and on `/cv/`.
+
+## Swap the photo and the CV
+
+- **Photo:** replace `public/images/profile.jpg` with a square image of about 480×480 px or larger (keep the same file name). Update `photoAlt` in `profile.ts` if you like.
+- **CV:** drop your PDF at `public/cv/ShreyaSajid_CV.pdf`. The `/cv/` page detects it at build time and shows a download button plus an inline viewer. Until the file exists, the page shows only the HTML timeline, so there's no broken link.
+
+## Change colors and fonts
+
+Everything is in `src/styles/tokens.css`. Each color is written as `light-dark(<light>, <dark>)`. To change the accent, edit the two values of `--accent`. Keep contrast at 4.5:1 or above against `--bg` in both themes; [WebAIM's checker](https://webaim.org/resources/contrastchecker/) helps.
+
+## Regenerate the social preview image and icons
+
+`public/og.png` (1200×630), `favicon.ico` and `apple-touch-icon.png` are committed static files. To change them, edit `scripts/og.html` or `public/favicon.svg`, then run:
+
+```bash
+node scripts/make-assets.mjs     # needs Chrome or Edge installed (or set CHROME_PATH)
+```
+
+CI never runs this script, so no fonts or browsers are needed there.
+
+---
+
+## Deploy to GitHub Pages
+
+The workflow `.github/workflows/deploy.yml` builds with `withastro/action` and publishes with `actions/deploy-pages` on every push to `main`. You can also start it by hand from the Actions tab.
+
+**One-time setup:**
+
+1. Create a **public** repository named exactly **`ShreyaSajid.github.io`** on GitHub, with no README, so it starts empty.
+2. Push this project to it:
+   ```bash
+   git remote add origin https://github.com/ShreyaSajid/ShreyaSajid.github.io.git
+   git push -u origin main
+   ```
+3. In the repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+4. Open the **Actions** tab. If the first run started before step 3 and failed, click **Re-run all jobs**.
+5. The site goes live at **https://shreyasajid.github.io** after a minute or two.
+
+After that, every push to `main` redeploys automatically.
+
+**Using a different repo name?** If the repo is something like `portfolio`, the site is served from `https://shreyasajid.github.io/portfolio/`. Set `base: '/portfolio'` in `astro.config.mjs`. Internal links in the components are root-relative (`/cv/`), so they would also need the base prefix. Using `ShreyaSajid.github.io` avoids all of this.
+
+## Add a custom domain later
+
+1. Buy the domain, then at your DNS provider add:
+   - for an apex domain (`shreyasajid.com`): four `A` records pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, plus optionally `AAAA` records for `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` and `2606:50c0:8003::153`
+   - for a subdomain (`www.shreyasajid.com`): one `CNAME` record pointing to `shreyasajid.github.io`
+2. Create `public/CNAME` containing just the domain on one line (e.g. `shreyasajid.com`). Astro copies it into the build, so each deploy keeps the domain set.
+3. Change `site` in `astro.config.mjs` to `https://shreyasajid.com`, and update the `Sitemap:` line in `public/robots.txt` and the URL in `scripts/og.html` (then rerun the asset script).
+4. Push. Then in **Settings → Pages**, enter the domain under **Custom domain**. Tick **Enforce HTTPS** once the certificate is issued, which can take up to about an hour.
+
+It's worth [verifying the domain](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages) in your GitHub account settings, so nobody else can claim it.
+
+---
+
+## Quality checks
+
+The site was checked with:
+
+- `npm run build` (no warnings) and `npm run check` (0 errors, 0 warnings)
+- `npm run linkcheck` (no broken links)
+- Lighthouse, mobile and desktop, on `/`, `/research/*`, `/cv/` and `/news/`: 96–100 performance, 100 accessibility, 100 best practices, 100 SEO
+- Layouts at 375, 768 and 1280 px, in light and dark themes
+
+Design credit: inspired by the feel of minimal designer portfolios. All code, graphics and copy are original.

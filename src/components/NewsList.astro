@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isSet, isExternal, isoDate, monthYear } from '~/lib/utils';
+
+interface Props {
+  items: CollectionEntry<'news'>[];
+}
+const { items } = Astro.props;
+---
+<ol role="list" class="news">
+  {items.map((n) => {
+    const link = isSet(n.data.link) ? n.data.link : undefined;
+    return (
+      <li class="reveal">
+        <time class="label" datetime={isoDate(n.data.date)}>{monthYear(n.data.date)}</time>
+        <p>
+          {link ? (
+            <a href={link} rel={isExternal(link) ? 'noopener' : undefined}>{n.data.text}</a>
+          ) : (
+            n.data.text
+          )}
+        </p>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .news li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .news li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  time {
+    font-size: var(--step--1);
+  }
+  @media (max-width: 30rem) {
+    .news li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

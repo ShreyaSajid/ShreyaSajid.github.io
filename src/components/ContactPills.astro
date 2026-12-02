@@ -1,0 +1,30 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import { profile } from '~/data/profile';
+import { isSet } from '~/lib/utils';
+
+const { links, email } = profile;
+type Item = { label: string; href: string; icon: IconName; primary?: boolean; external?: boolean };
+const all: Item[] = [
+  { label: 'email', href: `mailto:${email}`, icon: 'mail', primary: true },
+  { label: 'cv', href: links.cv, icon: 'cv' },
+  { label: 'scholar', href: links.scholar, icon: 'scholar', external: true },
+  { label: 'github', href: links.github, icon: 'github', external: true },
+  { label: 'linkedin', href: links.linkedin, icon: 'linkedin', external: true },
+];
+const pills = all.filter((p) => isSet(p.href));
+---
+<ul role="list" class="pill-row">
+  {pills.map((p) => (
+    <li>
+      <a
+        class:list={['pill', { 'pill--primary': p.primary }]}
+        href={p.href}
+        rel={p.external ? 'me noopener' : undefined}
+      >
+        <Icon name={p.icon} />
+        {p.label}
+      </a>
+    </li>
+  ))}
+</ul>

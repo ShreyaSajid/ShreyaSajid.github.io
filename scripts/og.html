@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Template for public/og.png. Rendered by scripts/make-assets.mjs (needs Chrome or Edge locally). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: G; font-weight: 500; src: url(../node_modules/@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2); }
+  @font-face { font-family: G; font-weight: 600; src: url(../node_modules/@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2); }
+  @font-face { font-family: M; src: url(../node_modules/@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2); }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #faf9f6; color: #191816; font-family: G, sans-serif; padding: 72px 80px; position: relative; }
+  .mark { width: 64px; height: 64px; border-radius: 18px; background: #191816; display: grid; place-items: center; }
+  .mark svg { width: 64px; height: 64px; }
+  .label { font-family: M, monospace; font-size: 24px; color: #5f5b55; margin-top: 44px; }
+  h1 { font-size: 76px; line-height: 1.02; letter-spacing: -0.045em; font-weight: 600; margin-top: 18px; max-width: 900px; }
+  h1 .hi { display: block; color: #5f5b55; font-weight: 500; }
+  h1 em { font-style: normal; color: #c8371d; }
+  .tokens { position: absolute; left: 80px; bottom: 72px; display: grid; grid-template-columns: repeat(32, 18px); gap: 6px; }
+  .tokens i { height: 18px; border-radius: 5px; border: 2px solid #cbc7bf; }
+  .tokens i.k { background: #c8371d; border-color: #c8371d; }
+  .url { position: absolute; right: 80px; top: 92px; font-family: M, monospace; font-size: 22px; color: #5f5b55; }
+</style>
+</head>
+<body>
+  <div class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path stroke="#faf9f6" d="M13.6 11.6C12.8 10.6 11.6 10 10.2 10 8.2 10 6.8 11.1 6.8 12.7c0 3.9 7 2 7 5.9 0 1.8-1.5 2.9-3.7 2.9-1.6 0-3-.6-3.9-1.8"/><path stroke="#ff7a5c" d="M25.2 11.6C24.4 10.6 23.2 10 21.8 10c-2 0-3.4 1.1-3.4 2.7 0 3.9 7 2 7 5.9 0 1.8-1.5 2.9-3.7 2.9-1.6 0-3-.6-3.9-1.8"/></g></svg></div>
+  <p class="label">shreya sajid · phd researcher · tu eindhoven</p>
+  <h1><span class="hi">hi, i'm shreya.</span>i make audio language models <em>faster.</em></h1>
+  <div class="tokens" id="t"></div>
+  <p class="url">shreyasajid.github.io</p>
+  <script>
+    var keep = [2, 5, 6, 11, 17, 18, 24, 29];
+    var t = document.getElementById('t');
+    for (var i = 0; i < 32; i++) { var e = document.createElement('i'); if (keep.indexOf(i) > -1) e.className = 'k'; t.appendChild(e); }
+  </script>
+</body>
+</html>

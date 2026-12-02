@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import Manifesto from '~/components/Manifesto.astro';
+import ResearchCard from '~/components/ResearchCard.astro';
+import ProjectCard from '~/components/ProjectCard.astro';
+import NewsList from '~/components/NewsList.astro';
+import Timeline from '~/components/Timeline.astro';
+import About from '~/components/About.astro';
+import { sortByDateDesc, sortResearch } from '~/lib/utils';
+
+const research = sortResearch((await getCollection('research')).filter((r) => r.data.featured));
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const allNews = sortByDateDesc(await getCollection('news'));
+const news = allNews.slice(0, 5);
+---
+<Base>
+  <Hero />
+  <Manifesto />
+
+  <section id="research" class="section wrap-wide" aria-labelledby="research-title">
+    <h2 id="research-title" class="section-title">selected research <span class="label">papers & preprints</span></h2>
+    <div class="research-grid">
+      {research.map((entry, i) => <ResearchCard entry={entry} wide={i === 0} />)}
+    </div>
+  </section>
+
+  <section id="news" class="section wrap" aria-labelledby="news-title">
+    <h2 id="news-title" class="section-title">news <span class="label">lately</span></h2>
+    <NewsList items={news} />
+    {allNews.length > 5 && <p class="more"><a href="/news/">see all news →</a></p>}
+    {allNews.length <= 5 && <p class="more"><a href="/news/">news archive →</a></p>}
+  </section>
+
+  <section id="experience" class="section wrap" aria-labelledby="experience-title">
+    <h2 id="experience-title" class="section-title">experience <span class="label">so far</span></h2>
+    <Timeline />
+  </section>
+
+  <section id="projects" class="section wrap-wide" aria-labelledby="projects-title">
+    <h2 id="projects-title" class="section-title">other projects <span class="label">from before the phd</span></h2>
+    <div class="project-grid">
+      {projects.map((entry) => <ProjectCard entry={entry} />)}
+    </div>
+  </section>
+
+  <About />
+</Base>
+
+<style>
+  .research-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-5);
+  }
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-4);
+  }
+  .more {
+    margin-top: var(--space-4);
+    font-size: var(--step--1);
+  }
+</style>

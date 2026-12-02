@@ -1,0 +1,92 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Figure from './Figure.astro';
+import Icon from './Icon.astro';
+import { isSet, isExternal } from '~/lib/utils';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const link = isSet(d.link) ? d.link : undefined;
+---
+<article class:list={['pcard', 'reveal', { linked: link }]}>
+  <Figure seed={entry.id} image={d.image} alt={d.imageAlt} variant="wave" />
+  <div class="body">
+    <p class="label">{d.year}</p>
+    <h3>
+      {link ? (
+        <a href={link} rel={isExternal(link) ? 'noopener' : undefined}>
+          {d.title}
+        </a>
+      ) : (
+        d.title
+      )}
+    </h3>
+    <p class="one">{d.oneLiner}</p>
+  </div>
+  {link && <span class="arrow" aria-hidden="true"><Icon name="arrow-up-right" /></span>}
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
+  }
+  .pcard :global(.figure) {
+    aspect-ratio: 2 / 1;
+    border-bottom: 1px solid var(--line);
+  }
+  .pcard:hover {
+    box-shadow: 0 14px 30px -18px var(--shadow-lg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pcard:hover {
+      transform: translateY(-3px);
+    }
+  }
+  .body {
+    padding: var(--space-4) var(--space-4) var(--space-5);
+  }
+  h3 {
+    font-size: var(--step-1);
+    margin-block: var(--space-1) var(--space-2);
+    letter-spacing: -0.02em;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .one {
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .arrow {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .arrow :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>

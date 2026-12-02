@@ -1,0 +1,112 @@
+---
+/**
+ * Decorative, deterministic "token strip" used until a paper/project has a real figure.
+ * - `layers`: rows = decoder layers. Each row keeps fewer tokens than the one above
+ *   (nested top-k by a seeded importance score), a nod to progressive token pruning.
+ * - `wave`: a waveform of bars where only the "important" ones are lit.
+ * Seeded from `seed` (the entry slug), so it renders identically on every build.
+ */
+import { hashString, rng } from '~/lib/utils';
+
+interface Props {
+  seed: string;
+  variant?: 'layers' | 'wave';
+  class?: string;
+}
+const { seed, variant = 'layers', class: className } = Astro.props;
+const rand = rng(hashString(seed));
+
+const W = 480;
+const H = 270;
+
+// Smooth importance curve: a few random bumps (acoustic "transitions") plus noise.
+function importance(n: number): number[] {
+  const bumps = Array.from({ length: 3 + Math.floor(rand() * 3) }, () => ({
+    c: rand() * n,
+    w: 1.5 + rand() * (n / 7),
+    a: 0.5 + rand() * 0.5,
+  }));
+  return Array.from({ length: n }, (_, i) => {
+    const b = bumps.reduce((s, { c, w, a }) => s + a * Math.exp(-((i - c) ** 2) / (2 * w * w)), 0);
+    return Math.min(1, 0.12 + b * 0.75 + rand() * 0.3);
+  });
+}
+
+type Cell = { x: number; y: number; w: number; h: number; kept: boolean; v: number };
+const cells: Cell[] = [];
+
+if (variant === 'layers') {
+  const cols = 24;
+  const rows = 6;
+  const padX = 36;
+  const padY = 40;
+  const gap = 4;
+  const cw = (W - padX * 2 - gap * (cols - 1)) / cols;
+  const ch = (H - padY * 2 - gap * 2 * (rows - 1)) / rows;
+  const score = importance(cols);
+  const rank = [...score.keys()].sort((a, b) => score[b] - score[a]);
+  for (let r = 0; r < rows; r++) {
+    const keepFrac = 1 - (r * 0.75) / (rows - 1); // 100% → 25%
+    const keep = new Set(rank.slice(0, Math.round(cols * keepFrac)));
+    for (let c = 0; c < cols; c++) {
+      cells.push({
+        x: padX + c * (cw + gap),
+        y: padY + r * (ch + gap * 2),
+        w: cw,
+        h: ch,
+        kept: keep.has(c),
+        v: score[c],
+      });
+    }
+  }
+} else {
+  const n = 40;
+  const padX = 28;
+  const gap = 4;
+  const bw = (W - padX * 2 - gap * (n - 1)) / n;
+  const amp = importance(n);
+  const rank = [...amp.keys()].sort((a, b) => amp[b] - amp[a]);
+  const keep = new Set(rank.slice(0, Math.round(n * 0.3)));
+  for (let i = 0; i < n; i++) {
+    const h = 18 + amp[i] * (H * 0.62);
+    cells.push({ x: padX + i * (bw + gap), y: (H - h) / 2, w: bw, h, kept: keep.has(i), v: amp[i] });
+  }
+}
+const r = variant === 'layers' ? 3 : 4;
+const f = (n: number) => +n.toFixed(1);
+---
+<svg
+  class:list={['token-strip', className]}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMid meet"
+  aria-hidden="true"
+  focusable="false"
+>
+  {cells.map((c) => (
+    <rect
+      x={f(c.x)}
+      y={f(c.y)}
+      width={f(c.w)}
+      height={f(c.h)}
+      rx={r}
+      class={c.kept ? 'k' : 'p'}
+      style={c.kept ? `opacity:${f(0.55 + c.v * 0.45)}` : undefined}
+    />
+  ))}
+</svg>
+
+<!-- Global (but namespaced) so the hundreds of <rect>s don't each get a scoped-style attribute. -->
+<style is:global>
+  .token-strip {
+    width: 100%;
+    height: 100%;
+  }
+  .token-strip .k {
+    fill: var(--accent);
+  }
+  .token-strip .p {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
+  }
+</style>

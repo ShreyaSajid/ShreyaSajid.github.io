@@ -1,0 +1,136 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Figure from './Figure.astro';
+import Icon from './Icon.astro';
+import { isSet, monthYear } from '~/lib/utils';
+
+interface Props {
+  entry: CollectionEntry<'research'>;
+  wide?: boolean;
+  headingLevel?: 'h3' | 'h2';
+}
+const { entry, wide = false, headingLevel = 'h3' } = Astro.props;
+const d = entry.data;
+const H = headingLevel;
+const meta = [monthYear(d.date), d.venueShort ?? d.venue, isSet(d.status) ? d.status : undefined].filter(Boolean);
+---
+<article class:list={['card', 'reveal', { 'card--wide': wide }]}>
+  <Figure seed={entry.id} image={d.image} alt={d.imageAlt} variant="layers" />
+  <div class="body">
+    <p class="label">{meta.join(' · ')}</p>
+    <H class="title">
+      <a href={`/research/${entry.id}/`}>{d.shortTitle ?? d.title}</a>
+    </H>
+    <p class="one">{d.oneLiner}</p>
+  </div>
+  <span class="arrow" aria-hidden="true"><Icon name="arrow-up-right" /></span>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+    transition: transform 320ms var(--ease), box-shadow 320ms var(--ease), border-color 320ms var(--ease);
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--line-strong);
+    box-shadow: 0 1px 2px var(--shadow), 0 18px 40px -16px var(--shadow-lg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover,
+    .card:focus-within {
+      transform: translateY(-4px) scale(1.008);
+    }
+  }
+  .card :global(.figure) {
+    border-bottom: 1px solid var(--line);
+  }
+  .body {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    padding-right: calc(var(--space-5) + 2.5rem);
+  }
+  .title {
+    font-size: var(--step-2);
+    margin-block: var(--space-2) var(--space-2);
+  }
+  .title a {
+    text-decoration: none;
+  }
+  /* The whole card is clickable via the title link. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .card:has(.title a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .one {
+    color: var(--muted);
+  }
+  .arrow {
+    position: absolute;
+    right: var(--space-5);
+    bottom: var(--space-6);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    color: var(--text);
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .arrow :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .card:hover .arrow {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover .arrow {
+      transform: rotate(45deg);
+    }
+  }
+  .card:hover .title a {
+    color: inherit;
+  }
+
+  @media (min-width: 48rem) {
+    .card--wide {
+      grid-column: 1 / -1;
+      flex-direction: row;
+    }
+    .card--wide :global(.figure) {
+      flex: 1.25;
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+    .card--wide .body {
+      flex: 1;
+      align-self: center;
+      padding: var(--space-6);
+      padding-right: calc(var(--space-6) + 2.5rem);
+    }
+    .card--wide .title {
+      font-size: var(--step-3);
+    }
+    .card--wide .arrow {
+      right: var(--space-6);
+    }
+  }
+</style>

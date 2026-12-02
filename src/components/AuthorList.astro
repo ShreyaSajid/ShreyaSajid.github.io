@@ -1,0 +1,17 @@
+---
+import { cleanAuthors, isMe } from '~/lib/utils';
+interface Props {
+  authors: string[];
+  class?: string;
+}
+const { authors, class: className } = Astro.props;
+const list = cleanAuthors(authors);
+---
+<p class:list={['authors', className]}>
+  {list.map((a, i) => (
+    <>
+      {isMe(a) ? <span class="me">{a}</span> : <span>{a}</span>}
+      {i < list.length - 1 && <span class="sep">, </span>}
+    </>
+  ))}
+</p>

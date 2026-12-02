@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+---
+<!-- Hidden without JS: the site then simply follows the OS setting. -->
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="dark theme" aria-pressed="false" hidden>
+  <Icon name="moon" class="i-moon" />
+  <Icon name="sun" class="i-sun" />
+</button>
+
+<script is:inline>
+  (function () {
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    var root = document.documentElement;
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    function current() {
+      return root.dataset.theme || (mq.matches ? 'dark' : 'light');
+    }
+    function sync() {
+      btn.setAttribute('aria-pressed', String(current() === 'dark'));
+    }
+    btn.hidden = false;
+    sync();
+    mq.addEventListener('change', sync);
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (e) {}
+      sync();
+    });
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .theme-toggle[hidden] {
+    display: none;
+  }
+  .theme-toggle:hover {
+    border-color: var(--text);
+  }
+  .theme-toggle :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    grid-area: 1 / 1;
+  }
+  /* Show the icon of the theme you'd switch TO. */
+  .theme-toggle :global(.i-sun) {
+    display: none;
+  }
+  .theme-toggle[aria-pressed='true'] :global(.i-sun) {
+    display: block;
+  }
+  .theme-toggle[aria-pressed='true'] :global(.i-moon) {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle:active {
+      transform: rotate(-20deg) scale(0.94);
+    }
+  }
+</style>

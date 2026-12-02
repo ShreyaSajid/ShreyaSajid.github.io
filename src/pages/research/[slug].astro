@@ -1,0 +1,218 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Figure from '~/components/Figure.astro';
+import AuthorList from '~/components/AuthorList.astro';
+import Icon from '~/components/Icon.astro';
+import {
+  bibtexFor,
+  cleanAuthors,
+  isSet,
+  isoDate,
+  monthYear,
+  paperLinks,
+  scholarDate,
+} from '~/lib/utils';
+
+export async function getStaticPaths() {
+  const research = await getCollection('research');
+  return research.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const links = paperLinks(d);
+const bibtex = bibtexFor(entry);
+const pdfUrl = links.find((l) => l.label === 'PDF')?.href;
+const absPdf = pdfUrl ? new URL(pdfUrl, Astro.site).href : undefined;
+const isPreprint = isSet(d.arxiv) && !isSet(d.doi);
+---
+<Base title={d.shortTitle ?? d.title} description={d.oneLiner} type="article" image={isSet(d.image) ? d.image : undefined}>
+  <Fragment slot="head">
+    <!-- Google Scholar / Highwire Press tags -->
+    <meta name="citation_title" content={d.title} />
+    {cleanAuthors(d.authors).map((a) => <meta name="citation_author" content={a} />)}
+    <meta name="citation_publication_date" content={scholarDate(d.date)} />
+    <meta name="citation_online_date" content={scholarDate(d.date)} />
+    {isPreprint ? (
+      <meta name="citation_technical_report_institution" content="arXiv" />
+    ) : (
+      <meta name="citation_journal_title" content={d.venue} />
+    )}
+    {isSet(d.arxiv) && <meta name="citation_arxiv_id" content={d.arxiv} />}
+    {isSet(d.doi) && <meta name="citation_doi" content={d.doi} />}
+    {absPdf && <meta name="citation_pdf_url" content={absPdf} />}
+    <meta name="citation_abstract_html_url" content={new URL(`/research/${entry.id}/`, Astro.site).href} />
+  </Fragment>
+
+  <article class="paper">
+    <header class="wrap head">
+      <a class="back label" href="/#research"><Icon name="arrow-left" /> all research</a>
+      <p class="label meta">
+        <time datetime={isoDate(d.date)}>{monthYear(d.date)}</time>
+        <span> · {d.venue}</span>
+        {isSet(d.status) && <span> · {d.status}</span>}
+      </p>
+      <h1>{d.title}</h1>
+      <AuthorList authors={d.authors} class="authors" />
+      <p class="lede">{d.oneLiner}</p>
+      {links.length > 0 || bibtex ? (
+        <ul role="list" class="pill-row links">
+          {links.map((l, i) => (
+            <li>
+              <a class:list={['pill', { 'pill--primary': i === 0 }]} href={l.href} rel="noopener">
+                {l.label} <Icon name="arrow-up-right" />
+              </a>
+            </li>
+          ))}
+          <li><a class="pill" href="#bibtex">bibtex</a></li>
+        </ul>
+      ) : null}
+    </header>
+
+    <div class="wrap-wide fig-wrap">
+      <figure class="fig">
+        <Figure seed={entry.id} image={d.image} alt={d.imageAlt} variant="layers" eager />
+        {!isSet(d.image) && (
+          <figcaption class="label">illustration: tokens kept per layer (decorative placeholder)</figcaption>
+        )}
+      </figure>
+    </div>
+
+    <section class="wrap section-sm" aria-labelledby="abstract">
+      <h2 id="abstract" class="section-title">abstract</h2>
+      <div class="prose">
+        <Content />
+      </div>
+    </section>
+
+    <section class="wrap section-sm" aria-labelledby="bibtex">
+      <h2 id="bibtex" class="section-title">cite <span class="label">bibtex</span></h2>
+      <div class="bib">
+        <pre tabindex="0" aria-label="BibTeX entry"><code data-bibtex>{bibtex}</code></pre>
+        <button class="pill copy" type="button" data-copy hidden>
+          <span class="i-copy"><Icon name="copy" /></span>
+          <span class="i-check"><Icon name="check" /></span>
+          <span data-copy-label>copy</span>
+        </button>
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+    </section>
+  </article>
+</Base>
+
+<script is:inline>
+  (function () {
+    var btn = document.querySelector('[data-copy]');
+    var code = document.querySelector('[data-bibtex]');
+    var status = document.querySelector('[data-copy-status]');
+    var label = document.querySelector('[data-copy-label]');
+    if (!btn || !code || !navigator.clipboard) return;
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(code.textContent || '').then(
+        function () {
+          btn.dataset.done = 'true';
+          label.textContent = 'copied';
+          status.textContent = 'BibTeX copied to clipboard';
+          setTimeout(function () {
+            delete btn.dataset.done;
+            label.textContent = 'copy';
+            status.textContent = '';
+          }, 2000);
+        },
+        function () {
+          label.textContent = 'press ctrl+c';
+        },
+      );
+    });
+  })();
+</script>
+
+<style>
+  .head {
+    padding-top: var(--space-7);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    text-decoration: none;
+  }
+  .back :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+  .meta {
+    margin-top: var(--space-6);
+  }
+  h1 {
+    font-size: var(--step-3);
+    margin-block: var(--space-3) var(--space-4);
+  }
+  .head :global(.authors) {
+    color: var(--muted);
+  }
+  .lede {
+    font-size: var(--step-1);
+    margin-block: var(--space-5) var(--space-5);
+  }
+  .links :global(svg) {
+    width: 0.85em;
+    height: 0.85em;
+  }
+  .fig-wrap {
+    margin-block: var(--space-7);
+  }
+  .fig {
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+  .fig :global(.figure) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  figcaption {
+    margin-top: var(--space-2);
+    text-align: center;
+  }
+  .section-sm {
+    padding-block: var(--space-6);
+  }
+  .bib {
+    position: relative;
+  }
+  pre {
+    overflow-x: auto;
+    padding: var(--space-5);
+    padding-top: var(--space-7);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    line-height: 1.7;
+  }
+  .copy {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    min-height: 2rem;
+    padding: 0.35rem 0.8rem;
+  }
+  .copy[hidden] {
+    display: none;
+  }
+  .copy .i-check,
+  .copy[data-done] .i-copy {
+    display: none;
+  }
+  .copy[data-done] .i-check {
+    display: inline;
+    color: var(--accent);
+  }
+  .copy span {
+    display: inline-flex;
+  }
+</style>

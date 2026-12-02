@@ -1,0 +1,49 @@
+---
+import { profile } from '~/data/profile';
+---
+<section id="about" class="section wrap" aria-labelledby="about-title">
+  <h2 id="about-title" class="section-title">about <span class="label">the longer version</span></h2>
+  <div class="about reveal">
+    <img
+      class="photo"
+      src={profile.photo}
+      alt={profile.photoAlt}
+      width="480"
+      height="480"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="bio">
+      {profile.bio.map((p) => <p>{p}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .photo {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    transform: rotate(-2deg);
+    border: 1px solid var(--line);
+  }
+  .bio p + p {
+    margin-top: 1em;
+  }
+  @media (max-width: 34rem) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+    .photo {
+      width: 8rem;
+    }
+  }
+</style>

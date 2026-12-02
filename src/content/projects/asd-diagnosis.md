@@ -1,0 +1,6 @@
+---
+title: Early autism screening from home videos
+year: '2021–22'
+oneLiner: An LSTM model that flags autism-related behaviours in home videos (94% accuracy). Won the Best Thesis Award in CS at LICET.
+order: 2
+---

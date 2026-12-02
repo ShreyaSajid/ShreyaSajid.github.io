@@ -1,0 +1,119 @@
+---
+import ContactPills from './ContactPills.astro';
+import { profile } from '~/data/profile';
+
+// A tiny "pruning" demo: 32 tokens in, 8 kept. Deterministic, decorative.
+const N = 32;
+const kept = new Set([2, 5, 6, 11, 17, 18, 24, 29]);
+---
+<section class="hero wrap" aria-labelledby="hero-title">
+  <p class="label eyebrow">{profile.role}</p>
+  <h1 id="hero-title">
+    <span class="hi">hi, i'm {profile.firstName}.</span>
+    <span class="line">{profile.heroLine} <em>{profile.heroAccent}</em></span>
+  </h1>
+
+  <div class="tokens" aria-hidden="true">
+    {Array.from({ length: N }, (_, i) => (
+      <span class:list={['t', { keep: kept.has(i) }]} style={`--i:${i}`} />
+    ))}
+    <span class="label tokens-note">32 tokens in, 8 kept</span>
+  </div>
+
+  <p class="lede">{profile.tagline}</p>
+  <ContactPills />
+  <a class="look label" href="#manifesto">look around <span aria-hidden="true">↓</span></a>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(3.5rem, 2rem + 8vw, 8rem);
+    padding-bottom: var(--space-8);
+  }
+  .eyebrow {
+    margin-bottom: var(--space-5);
+  }
+  h1 {
+    font-size: var(--step-4);
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+  }
+  .hi {
+    display: block;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .line {
+    display: block;
+  }
+  em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .tokens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-block: var(--space-6) var(--space-5);
+  }
+  .t {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1.2px solid var(--line-strong);
+  }
+  .t.keep {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .tokens-note {
+    margin-left: var(--space-3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Every token starts lit, then the unimportant ones get "pruned". */
+    .t:not(.keep) {
+      animation: prune 600ms var(--ease) both;
+      animation-delay: calc(500ms + var(--i) * 28ms);
+    }
+    @keyframes prune {
+      from {
+        background: var(--accent);
+        border-color: var(--accent);
+        transform: scale(1);
+      }
+      60% {
+        transform: scale(0.7);
+      }
+      to {
+        background: transparent;
+        transform: scale(1);
+      }
+    }
+  }
+
+  .lede {
+    font-size: var(--step-1);
+    color: var(--muted);
+    max-width: 34rem;
+    margin-bottom: var(--space-6);
+  }
+  .look {
+    display: inline-flex;
+    gap: 0.4em;
+    margin-top: var(--space-8);
+    text-decoration: none;
+    font-size: var(--step--1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .look span {
+      display: inline-block;
+      animation: bob 2.4s var(--ease) infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+  }
+</style>
