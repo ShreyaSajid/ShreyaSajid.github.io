@@ -27,19 +27,19 @@ const news = allNews.slice(0, 5);
   </section>
 
   <section id="news" class="section wrap" aria-labelledby="news-title">
-    <h2 id="news-title" class="section-title">news <span class="label">lately</span></h2>
+    <h2 id="news-title" class="section-title">news</h2>
     <NewsList items={news} />
     {allNews.length > 5 && <p class="more"><a href="/news/">see all news →</a></p>}
     {allNews.length <= 5 && <p class="more"><a href="/news/">news archive →</a></p>}
   </section>
 
   <section id="experience" class="section wrap" aria-labelledby="experience-title">
-    <h2 id="experience-title" class="section-title">experience <span class="label">so far</span></h2>
+    <h2 id="experience-title" class="section-title">experience</h2>
     <Timeline />
   </section>
 
   <section id="projects" class="section wrap-wide" aria-labelledby="projects-title">
-    <h2 id="projects-title" class="section-title">other projects <span class="label">from before the phd</span></h2>
+    <h2 id="projects-title" class="section-title">other projects</h2>
     <div class="project-grid">
       {projects.map((entry) => <ProjectCard entry={entry} />)}
     </div>

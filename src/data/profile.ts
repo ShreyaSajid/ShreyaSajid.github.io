@@ -8,7 +8,7 @@ export const profile = {
   /** Used in the hero, under the big line. */
   tagline: 'PhD researcher at TU Eindhoven working on efficient speech & audio language models.',
   /** The big hero line (lowercase on purpose). */
-  heroLine: 'i make audio language models',
+  heroLine: 'I make audio language models',
   heroAccent: 'faster.',
   role: 'phd researcher · tu eindhoven',
   email: 's.sajid@tue.nl',
@@ -26,8 +26,8 @@ export const profile = {
 
   /** Stacked large statements under the hero. */
   manifesto: [
-    "big models shouldn't need big budgets.",
-    'most audio tokens are redundant. i find the ones that matter.',
+    "big models shouldn't need big compute.",
+    'most audio tokens are redundant. I try find the ones that matter.',
     'no retraining required: efficiency that works on the models people already use.',
     'open models, made faster, for everyone.',
   ],
@@ -38,7 +38,7 @@ export const profile = {
     'My research asks how to make Large Audio Language Models cheaper and faster at inference time, mostly through training-free token compression: figuring out which of the hundreds of audio tokens a model actually needs, and dropping the rest without retraining anything. The goal is open multimodal foundation models that more people can afford to run.',
     'Before the PhD I did my MSc in Data Science & AI at TU/e, with a thesis at NXP Semiconductors on token reduction for audio transformers, and worked as a data scientist at Dun & Bradstreet. I also TA the Machine Learning Engineering course at TU/e.',
   ],
-  photo: '/images/profile.jpg',
+  photo: '/images/profile.jpeg',
   photoAlt: 'Portrait of Shreya Sajid',
 
   /** Footer one-liners. */
