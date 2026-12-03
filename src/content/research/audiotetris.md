@@ -14,8 +14,8 @@ arxiv: '2610.13600'
 code: '<TODO>'
 featured: true
 order: 1
-image: /images/research/audiotetris.pdf   # drop a key figure in public/images/research/ and uncomment
-# imageAlt: Describe the figure here
+image: /images/research/audiotetris.png
+imageAlt: "Overview of AudioTETRIS. Stage 1 scores phoneme transitions from the audio encoder's embeddings; Stage 2 fuses that prior with depth-adaptive attention scores inside the LLM to select the top-k audio tokens at each layer, filtering within audio in early layers and across modalities in later layers."
 ---
 
 Large Audio Language Models (LALMs) achieve strong performance on speech-text tasks, but standard audio encoders produce hundreds of tokens for even short audio clips. Because self-attention scales quadratically in sequence length, this inflates inference-time compute substantially. Current training-free token compression methods prune or merge tokens based solely on coarse attention or feature similarity. However, treating audio tokens as generic, isotropic features smooths over spectral transitions, destroying fine-grained phonetic transitions essential for decoding speech. In contrast, speech signals exhibit highly structured temporal patterns where information density peaks at acoustic transitions.

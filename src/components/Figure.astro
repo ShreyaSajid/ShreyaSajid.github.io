@@ -1,5 +1,12 @@
 ---
-/** Shows the entry's image if it has one; otherwise its seeded token strip. */
+/**
+ * Shows the entry's image if it has one; otherwise its seeded token strip.
+ * For local images it reads the real size at build time (width/height → no layout shift)
+ * and, if a "<name>-1000.<ext>" copy exists (see scripts/optimize-figures.mjs), offers both via srcset.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
 import TokenStrip from './TokenStrip.astro';
 import { isSet } from '~/lib/utils';
 
@@ -9,14 +16,49 @@ interface Props {
   alt?: string;
   variant?: 'layers' | 'wave';
   eager?: boolean;
+  /** How wide the figure is shown, for srcset. Defaults to a card in the research grid. */
+  sizes?: string;
 }
-const { seed, image, alt, variant, eager = false } = Astro.props;
+const {
+  seed,
+  image,
+  alt,
+  variant,
+  eager = false,
+  sizes = '(min-width: 68rem) 34rem, (min-width: 48rem) 50vw, 100vw',
+} = Astro.props;
 const hasImage = isSet(image);
+
+let width: number | undefined;
+let height: number | undefined;
+let srcset: string | undefined;
+if (hasImage && image.startsWith('/')) {
+  // Builds run from the project root (locally and in CI), so public/ is resolved from there.
+  const file = join(process.cwd(), 'public', image);
+  if (existsSync(file)) {
+    const meta = await sharp(file).metadata();
+    width = meta.width;
+    height = meta.height;
+    const small = image.replace(/(\.[a-z0-9]+)$/i, '-1000$1');
+    if (small !== image && existsSync(join(process.cwd(), 'public', small)) && width && width > 1000) {
+      srcset = `${small} 1000w, ${image} ${width}w`;
+    }
+  }
+}
 ---
 <div class="figure" data-kind={hasImage ? 'image' : 'strip'}>
   {
     hasImage ? (
-      <img src={image} alt={alt ?? ''} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <img
+        src={image}
+        srcset={srcset}
+        sizes={srcset ? sizes : undefined}
+        width={width}
+        height={height}
+        alt={alt ?? ''}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
     ) : (
       <TokenStrip seed={seed} variant={variant} />
     )
@@ -37,7 +79,13 @@ const hasImage = isSet(image);
   .figure[data-kind='image'] {
     background: light-dark(var(--surface-2), #f4f2ee);
   }
+  .figure[data-kind='image'] {
+    position: relative;
+  }
+  /* Pinned to the frame so tall figures shrink to fit instead of being cropped. */
   .figure img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;

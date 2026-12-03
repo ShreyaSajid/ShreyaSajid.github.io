@@ -16,6 +16,8 @@ arxiv: '2610.31235'
 code: '<TODO>'
 featured: true
 order: 2
+image: /images/research/muting-tokens.png
+imageAlt: "Scatter plot of performance (mAP) against GFLOPs for token sparsification methods. Spectral flatness, intensity and top-K form the efficiency frontier, ahead of LFE, EViT and ToMe."
 ---
 
 Transformer-based models have shown strong performance across diverse tasks, but their reliance on self-attention mechanisms often leads to high computational costs. Token sparsification, which reduces the number of tokens processed in transformer layers, offers a promising solution to maintain performance while improving efficiency. However, although widely studied in the vision and language domains, token sparsification remains underexplored in audio, with existing work often limited to a single method, model size, or dataset.

@@ -89,7 +89,7 @@ The abstract goes here, in normal Markdown.
 
 If you don't paste a `bibtex` entry, one is generated from these fields. Each paper page also carries Google Scholar `citation_*` meta tags built from the same fields.
 
-**Figures.** Put the image in `public/images/research/` and set `image:`. Until then, each card shows a "token strip": a decorative illustration of tokens being pruned across layers. It is seeded from the file name, so it looks the same on every build.
+**Figures.** Put the full-resolution figure (PNG, JPG or PDF) in `figures-original/<paper-file-name>.<ext>` and run `node scripts/optimize-figures.mjs`. It writes web-sized copies to `public/images/research/`: a 2000 px version and a 1000 px version, which the site picks between automatically. PDFs are converted with `pdftocairo` from MiKTeX or poppler. Then set `image: /images/research/<name>.png` and a descriptive `imageAlt`. `figures-original/` is git-ignored, so the large originals stay on your machine. Until then, each card shows a "token strip": a decorative illustration of tokens being pruned across layers. It is seeded from the file name, so it looks the same on every build.
 
 To recognise more spellings of your name in author lists, add them to `authorNames` in `src/data/profile.ts`.
 

@@ -73,7 +73,14 @@ const isPreprint = isSet(d.arxiv) && !isSet(d.doi);
 
     <div class="wrap-wide fig-wrap">
       <figure class="fig">
-        <Figure seed={entry.id} image={d.image} alt={d.imageAlt} variant="layers" eager />
+        {isSet(d.image) ? (
+          <a class="fig-link" href={d.image} title="open full-size figure">
+            <Figure seed={entry.id} image={d.image} alt={d.imageAlt} variant="layers" eager sizes="(min-width: 56rem) 52rem, 100vw" />
+          </a>
+        ) : (
+          <Figure seed={entry.id} variant="layers" eager />
+        )}
+        {isSet(d.image) && <figcaption class="label">click the figure to open it full size</figcaption>}
         {!isSet(d.image) && (
           <figcaption class="label">illustration: tokens kept per layer (decorative placeholder)</figcaption>
         )}
@@ -172,6 +179,19 @@ const isPreprint = isSet(d.arxiv) && !isSet(d.doi);
   .fig :global(.figure) {
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
+  }
+  /* On the paper page, real figures keep their own proportions (no letterboxing). */
+  .fig :global(.figure[data-kind='image']) {
+    aspect-ratio: auto;
+  }
+  .fig :global(.figure[data-kind='image'] img) {
+    position: static;
+    height: auto;
+  }
+  .fig-link {
+    display: block;
+    border-radius: var(--radius-lg);
+    cursor: zoom-in;
   }
   figcaption {
     margin-top: var(--space-2);

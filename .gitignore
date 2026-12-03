@@ -9,3 +9,6 @@ dist/
 .env.*
 .vscode/*
 !.vscode/extensions.json
+
+# full-resolution paper figures (web copies are made by scripts/optimize-figures.mjs)
+figures-original/

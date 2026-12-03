@@ -1,6 +1,6 @@
 ---
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import Base from '~/layouts/Base.astro';
 import Timeline from '~/components/Timeline.astro';
 import Icon from '~/components/Icon.astro';
@@ -8,7 +8,8 @@ import { profile } from '~/data/profile';
 
 const CV_PATH = '/cv/ShreyaSajid_CV.pdf';
 // Only link the PDF once it actually exists in public/cv/, so the site never ships a broken link.
-const hasPdf = existsSync(fileURLToPath(new URL(`../../public${CV_PATH}`, import.meta.url)));
+// Builds run from the project root (locally and in CI), so public/ is resolved from there.
+const hasPdf = existsSync(join(process.cwd(), 'public', CV_PATH));
 ---
 <Base title="cv" description={`Curriculum vitae of ${profile.name}: research, experience and education.`}>
   <section class="section wrap">
