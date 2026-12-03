@@ -14,7 +14,7 @@ arxiv: '2610.13600'
 code: '<TODO>'
 featured: true
 order: 1
-# image: /images/research/audiotetris.png   # drop a key figure in public/images/research/ and uncomment
+image: /images/research/audiotetris.pdf   # drop a key figure in public/images/research/ and uncomment
 # imageAlt: Describe the figure here
 ---
 
