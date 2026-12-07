@@ -126,8 +126,8 @@ order: 4
 
 ## Edit the intro, links or timeline
 
-- `src/data/profile.ts`: role line, intro paragraphs (the bio at the top of the page), tagline (used for search results and link previews), email, social links, and footer "currently / previously".
-- `src/data/experience.ts` and `src/data/education.ts`: the timeline, which appears on the home page and on `/cv/`. Each job has a list of `points` (bullets) and an optional `link`.
+- `src/data/profile.ts`: role line, intro paragraphs (the bio at the top of the page; write links as `[text](https://…)`), tagline (used for search results and link previews), email, social links, and footer "currently / previously".
+- `src/data/experience.ts` and `src/data/education.ts`: the timeline. It is no longer on the home page (your CV PDF covers it) and only appears on `/cv/` if the PDF is missing.
 
 ## Swap the photo and the CV
 

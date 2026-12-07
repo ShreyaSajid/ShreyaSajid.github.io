@@ -5,7 +5,7 @@ Values starting with `<TODO` are hidden on the site until you replace them, so n
 ## Links (`src/data/profile.ts`)
 
 - [ ] `links.scholar`: `'<TODO: SCHOLAR_URL>'` → your Google Scholar profile URL. Adds the **scholar** pill at the top of the page and a footer tile.
-- [ ] `links.linkedin`: `'<TODO: LINKEDIN_URL>'` → your LinkedIn URL. Adds the **linkedin** pill and footer tile.
+- [x] `links.linkedin` set to https://www.linkedin.com/in/shreya-sajid/.
 - [x] `links.github` is set to `https://github.com/ShreyaSajid`. Check it's right.
 
 ## Papers (`src/content/research/`)

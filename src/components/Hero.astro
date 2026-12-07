@@ -2,6 +2,7 @@
 /** Top of the home page: photo, name, role, short bio and contact links. */
 import ContactPills from './ContactPills.astro';
 import { profile } from '~/data/profile';
+import { isExternal, parseLinks } from '~/lib/utils';
 ---
 <section id="about" class="intro" aria-labelledby="intro-title">
   <img
@@ -18,7 +19,17 @@ import { profile } from '~/data/profile';
     <h1 id="intro-title">{profile.name}</h1>
     <p class="role">{profile.role}</p>
     <div class="bio">
-      {profile.bio.map((p) => <p>{p}</p>)}
+      {profile.bio.map((p) => (
+        <p>
+          {parseLinks(p).map((part) =>
+            part.href ? (
+              <a href={part.href} rel={isExternal(part.href) ? 'noopener' : undefined}>{part.text}</a>
+            ) : (
+              part.text
+            ),
+          )}
+        </p>
+      ))}
     </div>
     <ContactPills />
   </div>

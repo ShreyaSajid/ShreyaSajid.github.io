@@ -5,7 +5,6 @@ import Hero from '~/components/Hero.astro';
 import ResearchCard from '~/components/ResearchCard.astro';
 import ProjectCard from '~/components/ProjectCard.astro';
 import NewsList from '~/components/NewsList.astro';
-import Timeline from '~/components/Timeline.astro';
 import { sortByDateDesc, sortResearch } from '~/lib/utils';
 
 const research = sortResearch((await getCollection('research')).filter((r) => r.data.featured));
@@ -30,10 +29,6 @@ const news = allNews.slice(0, 5);
     {allNews.length <= 5 && <p class="more"><a href="/news/">news archive →</a></p>}
   </section>
 
-  <section id="experience" class="section wrap" aria-labelledby="experience-title">
-    <h2 id="experience-title" class="section-title">experience</h2>
-    <Timeline />
-  </section>
 
   <section id="projects" class="section wrap-wide" aria-labelledby="projects-title">
     <h2 id="projects-title" class="section-title">other projects</h2>

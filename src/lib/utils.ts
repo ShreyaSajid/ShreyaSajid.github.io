@@ -92,6 +92,20 @@ export function bibtexFor(entry: CollectionEntry<'research'>): string {
   return `@article{${key},\n${fields.map(([k, v]) => `  ${k.padEnd(pad)} = ${v}`).join(',\n')}\n}`;
 }
 
+/** Splits "text with [a link](https://…)" into plain and linked pieces, for profile text. */
+export function parseLinks(text: string): { text: string; href?: string }[] {
+  const parts: { text: string; href?: string }[] = [];
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) parts.push({ text: text.slice(last, m.index) });
+    parts.push({ text: m[1], href: m[2] });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts;
+}
+
 /* ---------- deterministic randomness for the token strips ---------- */
 
 /** FNV-1a hash of a string → 32-bit seed. Same slug, same seed, every build. */
