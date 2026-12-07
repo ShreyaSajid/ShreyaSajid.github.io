@@ -19,6 +19,8 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      // List the CV PDF itself so search engines can index it.
+      customPages: hasCvPdf ? ['https://shreyasajid.github.io/cv/ShreyaSajid_CV.pdf'] : [],
       filter: (page) => !page.includes('/404') && !(hasCvPdf && page.endsWith('/cv/')),
     }),
   ],
