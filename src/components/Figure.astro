@@ -18,6 +18,10 @@ interface Props {
   eager?: boolean;
   /** How wide the figure is shown, for srcset. Defaults to a card in the research grid. */
   sizes?: string;
+  /** contain: whole figure on a light card (paper figures). cover: fill the frame (photos). */
+  fit?: 'contain' | 'cover';
+  /** CSS object-position for cover mode, e.g. 'center 80%'. */
+  position?: string;
 }
 const {
   seed,
@@ -26,6 +30,8 @@ const {
   variant,
   eager = false,
   sizes = '(min-width: 68rem) 34rem, (min-width: 48rem) 50vw, 100vw',
+  fit = 'contain',
+  position,
 } = Astro.props;
 const hasImage = isSet(image);
 
@@ -46,7 +52,7 @@ if (hasImage && image.startsWith('/')) {
   }
 }
 ---
-<div class="figure" data-kind={hasImage ? 'image' : 'strip'}>
+<div class="figure" data-kind={hasImage ? 'image' : 'strip'} data-fit={hasImage ? fit : undefined}>
   {
     hasImage ? (
       <img
@@ -58,6 +64,7 @@ if (hasImage && image.startsWith('/')) {
         alt={alt ?? ''}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
+        style={position ? `object-position: ${position}` : undefined}
       />
     ) : (
       <TokenStrip seed={seed} variant={variant} />
@@ -90,5 +97,10 @@ if (hasImage && image.startsWith('/')) {
     height: 100%;
     object-fit: contain;
     padding: var(--space-4);
+  }
+  /* Photos fill the frame edge to edge. */
+  .figure[data-fit='cover'] img {
+    object-fit: cover;
+    padding: 0;
   }
 </style>

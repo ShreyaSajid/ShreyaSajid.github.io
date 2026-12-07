@@ -117,7 +117,9 @@ title: My project
 year: '2027'
 oneLiner: What it is, in one or two sentences.
 link: https://github.com/...   # optional; adds an ↗ and makes the card clickable
-image: /images/projects/x.png  # optional
+image: /images/projects/x.jpg  # optional photo; fills the card (cropped to 4:3)
+imageAlt: What the photo shows
+imagePosition: center 80%      # optional: which part stays in frame when cropped
 order: 4
 ---
 ```

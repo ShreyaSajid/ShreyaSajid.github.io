@@ -49,6 +49,8 @@ const projects = defineCollection({
     link: optional,
     image: optional,
     imageAlt: optional,
+    /** Which part of a photo stays in frame when it's cropped, as CSS object-position, e.g. 'center 80%'. */
+    imagePosition: optional,
     order: z.number().default(100),
   }),
 });

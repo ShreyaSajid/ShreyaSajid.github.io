@@ -12,7 +12,15 @@ const d = entry.data;
 const link = isSet(d.link) ? d.link : undefined;
 ---
 <article class:list={['pcard', 'reveal', { linked: link }]}>
-  <Figure seed={entry.id} image={d.image} alt={d.imageAlt} variant="wave" />
+  <Figure
+    seed={entry.id}
+    image={d.image}
+    alt={d.imageAlt}
+    variant="wave"
+    fit="cover"
+    position={isSet(d.imagePosition) ? d.imagePosition : undefined}
+    sizes="(min-width: 68rem) 22rem, (min-width: 40rem) 50vw, 100vw"
+  />
   <div class="body">
     <p class="label">{d.year}</p>
     <h3>
@@ -43,6 +51,10 @@ const link = isSet(d.link) ? d.link : undefined;
   .pcard :global(.figure) {
     aspect-ratio: 2 / 1;
     border-bottom: 1px solid var(--line);
+  }
+  /* Photos get a taller frame so portrait shots aren't cropped to a sliver. */
+  .pcard :global(.figure[data-fit='cover']) {
+    aspect-ratio: 4 / 3;
   }
   .pcard:hover {
     box-shadow: 0 14px 30px -18px var(--shadow-lg);
