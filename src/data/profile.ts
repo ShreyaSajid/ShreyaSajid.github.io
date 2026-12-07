@@ -12,7 +12,6 @@ export const profile = {
   location: 'Eindhoven, NL',
 
   links: {
-    cv: '/cv/',
     github: 'https://github.com/ShreyaSajid',
     scholar: '<TODO: SCHOLAR_URL>',
     linkedin: '<TODO: LINKEDIN_URL>',

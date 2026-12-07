@@ -1,48 +1,46 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+/**
+ * /cv/
+ * - If public/cv/ShreyaSajid_CV.pdf exists: forwards straight to the PDF (old /cv/ links keep working).
+ * - Otherwise: shows the experience/education timeline as a stand-in.
+ * Every "cv" link on the site points to the PDF directly when it exists (see src/lib/cv.ts).
+ */
 import Base from '~/layouts/Base.astro';
 import Timeline from '~/components/Timeline.astro';
 import Icon from '~/components/Icon.astro';
 import { profile } from '~/data/profile';
-
-const CV_PATH = '/cv/ShreyaSajid_CV.pdf';
-// Only link the PDF once it actually exists in public/cv/, so the site never ships a broken link.
-// Builds run from the project root (locally and in CI), so public/ is resolved from there.
-const hasPdf = existsSync(join(process.cwd(), 'public', CV_PATH));
+import { CV_PDF, hasCvPdf } from '~/lib/cv';
 ---
-<Base title="cv" description={`Curriculum vitae of ${profile.name}: research, experience and education.`}>
-  <section class="section wrap">
-    <a class="back label" href="/">← home</a>
-    <h1>cv</h1>
-    <p class="muted intro">
-      {hasPdf ? 'the full pdf is below. the short version is on this page too.' : 'the pdf is on its way. here is the short version in the meantime.'}
-    </p>
-    {hasPdf && (
-      <p class="pill-row">
-        <a class="pill pill--primary" href={CV_PATH} download>
-          <Icon name="download" /> download pdf
-        </a>
-        <a class="pill" href={CV_PATH}>open in a new tab <Icon name="arrow-up-right" /></a>
-      </p>
-    )}
-  </section>
-
-  {hasPdf && (
-    <div class="wrap-wide embed-wrap">
-      <object class="embed" data={CV_PATH} type="application/pdf" aria-label={`${profile.name} CV (PDF)`}>
-        <p class="wrap">
-          your browser can't show pdfs inline. <a href={CV_PATH}>download the cv</a> instead.
+{
+  hasCvPdf ? (
+    <Base title="cv" description={`Curriculum vitae of ${profile.name}.`} noindex>
+      <Fragment slot="head">
+        <meta http-equiv="refresh" content={`0; url=${CV_PDF}`} />
+      </Fragment>
+      <section class="section wrap">
+        <h1>cv</h1>
+        <p class="muted intro">opening the pdf…</p>
+        <p class="pill-row">
+          <a class="pill pill--primary" href={CV_PDF}>
+            <Icon name="cv" /> open the cv (pdf)
+          </a>
         </p>
-      </object>
-    </div>
-  )}
-
-  <section class="section wrap" aria-labelledby="cv-short">
-    <h2 id="cv-short" class="section-title">the short version</h2>
-    <Timeline />
-  </section>
-</Base>
+      </section>
+    </Base>
+  ) : (
+    <Base title="cv" description={`Curriculum vitae of ${profile.name}: research, experience and education.`}>
+      <section class="section wrap">
+        <a class="back label" href="/">← home</a>
+        <h1>cv</h1>
+        <p class="muted intro">the pdf is on its way. here is the short version in the meantime.</p>
+      </section>
+      <section class="section wrap" aria-labelledby="cv-short">
+        <h2 id="cv-short" class="section-title">the short version</h2>
+        <Timeline />
+      </section>
+    </Base>
+  )
+}
 
 <style>
   h1 {
@@ -54,13 +52,5 @@ const hasPdf = existsSync(join(process.cwd(), 'public', CV_PATH));
   }
   .back {
     text-decoration: none;
-  }
-  .embed {
-    display: block;
-    width: 100%;
-    height: min(90vh, 72rem);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface-2);
   }
 </style>

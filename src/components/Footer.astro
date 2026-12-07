@@ -2,6 +2,7 @@
 import Icon, { type IconName } from './Icon.astro';
 import { profile } from '~/data/profile';
 import { isSet } from '~/lib/utils';
+import { cvHref } from '~/lib/cv';
 
 const { links, email } = profile;
 type Item = { label: string; href: string; icon: IconName; external?: boolean };
@@ -9,7 +10,7 @@ const all: Item[] = [
   { label: 'github', href: links.github, icon: 'github', external: true },
   { label: 'scholar', href: links.scholar, icon: 'scholar', external: true },
   { label: 'linkedin', href: links.linkedin, icon: 'linkedin', external: true },
-  { label: 'cv', href: links.cv, icon: 'cv' },
+  { label: 'cv', href: cvHref, icon: 'cv' },
 ];
 const tiles = all.filter((t) => isSet(t.href));
 const year = new Date().getFullYear();

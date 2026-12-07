@@ -2,6 +2,10 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { existsSync } from 'node:fs';
+
+// When the CV PDF exists, /cv/ only forwards to it, so it is left out of the sitemap.
+const hasCvPdf = existsSync('./public/cv/ShreyaSajid_CV.pdf');
 
 // Served from https://shreyasajid.github.io (repo: ShreyaSajid.github.io), so no `base` is needed.
 // Using a custom domain later? Change `site` to it (e.g. 'https://shreyasajid.com').
@@ -14,6 +18,8 @@ export default defineConfig({
   build: { inlineStylesheets: 'always' },
   integrations: [
     mdx(),
-    sitemap({ filter: (page) => !page.includes('/404') }),
+    sitemap({
+      filter: (page) => !page.includes('/404') && !(hasCvPdf && page.endsWith('/cv/')),
+    }),
   ],
 });

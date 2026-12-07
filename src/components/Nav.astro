@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { cvHref } from '~/lib/cv';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
@@ -7,7 +8,7 @@ const items = [
   { label: 'home', href: '/', current: isHome, cls: 'nav-home' },
   { label: 'research', href: '/#research', current: path.startsWith('/research') },
   { label: 'about', href: '/#about', current: false },
-  { label: 'cv', href: '/cv/', current: path === '/cv' },
+  { label: 'cv', href: cvHref, current: path === '/cv' },
   { label: 'contact', href: '#contact', current: false },
 ];
 ---

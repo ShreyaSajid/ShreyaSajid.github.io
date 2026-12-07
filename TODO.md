@@ -21,7 +21,7 @@ Values starting with `<TODO` are hidden on the site until you replace them, so n
 ## Files to drop in (`public/`)
 
 - [x] Profile photo added.
-- [ ] `public/cv/ShreyaSajid_CV.pdf`: your CV. The `/cv/` page picks it up automatically on the next build.
+- [x] CV PDF added (version without phone number).
 
 ## Copy to review
 
