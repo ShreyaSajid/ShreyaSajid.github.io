@@ -22,7 +22,7 @@ export const profile = {
 
   /** Intro at the top of the page. Each string is a paragraph; write links as [text](url). */
   bio: [
-    "Hi, I'm Shreya, a PhD candidate in the [AMOR/e Lab](https://amore-labs.github.io/website/) at Eindhoven University of Technology, supervised by [Joaquin Vanschoren](https://joaquinvanschoren.github.io/home/).",
+    "Hi, I'm Shreya, a PhD candidate in the [AMOR/e Lab](https://amore-labs.github.io/website/) at Eindhoven University of Technology, supervised by [Joaquin Vanschoren](https://joaquinvanschoren.github.io/home/). I'm also affiliated with the [ELLIOT project](https://elliot-ai.eu/), a European research consortium working on multimodal foundation models.",
     "My research is about making large multimodal models faster and cheaper to run. These models are powerful, but they're expensive at inference time, largely because they process very long sequences of tokens. I develop methods that cut this cost while keeping performance intact. Right now I'm focusing on speech and audio language models, which handle tasks like understanding, describing and generating audio.",
     'Before my PhD I did my MSc in Data Science & AI at TU/e, with a thesis at NXP Semiconductors on token reduction for audio transformers, and worked as a data scientist at Dun & Bradstreet. I also TA the Machine Learning Engineering (master level) course at TU/e.',
   ],
