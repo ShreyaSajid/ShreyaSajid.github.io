@@ -23,6 +23,8 @@
   --muted: light-dark(#5f5b55, #a7a199);
   --line: light-dark(#e3e0d9, #312e2a);
   --line-strong: light-dark(#cbc7bf, #45413b);
+  /* Background network behind the intro (src/components/NetworkBackground.astro). */
+  --net: light-dark(#b3ada3, #4a4640);
   --shadow: light-dark(rgb(30 25 20 / 0.08), rgb(0 0 0 / 0.45));
   --shadow-lg: light-dark(rgb(30 25 20 / 0.14), rgb(0 0 0 / 0.6));
 

@@ -138,6 +138,10 @@ order: 4
 
 Everything is in `src/styles/tokens.css`. Each color is written as `light-dark(<light>, <dark>)`. To change the accent, edit the two values of `--accent`. Keep contrast at 4.5:1 or above against `--bg` in both themes; [WebAIM's checker](https://webaim.org/resources/contrastchecker/) helps.
 
+## Tune the background network
+
+The faint moving network behind the intro lives in `src/components/NetworkBackground.astro`. Its color is `--net` in `tokens.css`, and the pulses use `--accent`. Density, speed, link distance, pulse rate and the clear zone around your text are set in the `CONFIG` object at the top of its script. It pauses when off-screen, is off on phones, and shows a still frame for visitors who prefer reduced motion. To remove it, delete `<NetworkBackground />` from `src/components/Hero.astro`.
+
 ## Regenerate the social preview image and icons
 
 `public/og.png` (1200×630), `favicon.ico` and `apple-touch-icon.png` are committed static files. To change them, edit `scripts/og.html` or `public/favicon.svg`, then run:

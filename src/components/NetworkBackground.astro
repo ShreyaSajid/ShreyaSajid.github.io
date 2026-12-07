@@ -1,0 +1,250 @@
+---
+/**
+ * Faint, slowly drifting node-and-edge network drawn behind the intro.
+ *
+ * - Colors come from the CSS tokens (--net for the network, --accent for the
+ *   occasional "important token" pulse), so it follows light/dark mode automatically.
+ * - Fades out toward the bottom, and around anything marked [data-net-clear]
+ *   (the photo and text), so it never sits behind what people read.
+ * - Off on narrow screens (phones), where the text fills the intro anyway.
+ * - Pauses when off-screen or the tab is hidden; a single still frame for
+ *   prefers-reduced-motion; nothing at all without JavaScript.
+ *
+ * Tuning knobs are in the CONFIG object in the script below.
+ */
+---
+<canvas class="net" aria-hidden="true" data-net></canvas>
+
+<style>
+  .net {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    /* The script reads these computed colors (custom properties can't be read resolved). */
+    color: var(--net);
+    outline: 0 solid var(--accent);
+    opacity: 0;
+    transition: opacity 1.2s var(--ease);
+  }
+  .net.is-ready {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const CONFIG = {
+    density: 1 / 15000, // nodes per square pixel
+    maxNodes: 80,
+    linkDistance: 130, // px: nodes closer than this get an edge
+    speed: 9, // px per second (average drift)
+    nodeAlpha: 0.75,
+    lineAlpha: 0.55,
+    pulseEvery: 2600, // ms between accent pulses
+    pulseLife: 2400, // ms a pulse lasts
+    clearPadding: 48, // px soft margin around [data-net-clear] elements
+    clearStrength: 0.85, // 0 = no clear zone, 1 = fully hidden behind text
+    minWidth: 640, // px: below this (phones) the text fills the intro, so skip the network
+  };
+
+  type Node = { x: number; y: number; vx: number; vy: number };
+  type Pulse = { node: number; born: number };
+
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-net]')) {
+    const host = canvas.parentElement!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let width = 0;
+    let height = 0;
+    let nodes: Node[] = [];
+    let pulses: Pulse[] = [];
+    let clearRects: DOMRect[] = [];
+    let lineColor = '#999';
+    let accentColor = '#c33';
+    let running = false;
+    let visible = true;
+    let last = 0;
+    let lastPulse = 0;
+    let raf = 0;
+
+    const readColors = () => {
+      const cs = getComputedStyle(canvas);
+      lineColor = cs.color;
+      accentColor = cs.outlineColor;
+    };
+
+    const measure = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect();
+      width = r.width;
+      height = r.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clearRects = [...host.querySelectorAll('[data-net-clear]')].map((el) => {
+        const e = el.getBoundingClientRect();
+        return new DOMRect(e.left - r.left, e.top - r.top, e.width, e.height);
+      });
+      const target = Math.min(CONFIG.maxNodes, Math.round(width * height * CONFIG.density));
+      while (nodes.length < target) nodes.push(spawn());
+      nodes.length = target;
+    };
+
+    const spawn = (): Node => {
+      const a = Math.random() * Math.PI * 2;
+      const s = CONFIG.speed * (0.5 + Math.random());
+      return { x: Math.random() * width, y: Math.random() * height, vx: Math.cos(a) * s, vy: Math.sin(a) * s };
+    };
+
+    // 1 in open space, lower near readable content and toward the bottom edge.
+    const fade = (x: number, y: number) => {
+      let f = 1;
+      const bottom = Math.min(1, Math.max(0, (height - y) / (height * 0.35)));
+      f *= bottom;
+      for (const r of clearRects) {
+        const dx = Math.max(r.left - x, 0, x - r.right);
+        const dy = Math.max(r.top - y, 0, y - r.bottom);
+        const d = Math.hypot(dx, dy);
+        const k = Math.min(1, d / CONFIG.clearPadding);
+        f *= 1 - CONFIG.clearStrength * (1 - k);
+      }
+      return f;
+    };
+
+    const draw = (now: number) => {
+      ctx.clearRect(0, 0, width, height);
+      if (width < CONFIG.minWidth) return;
+      const maxD = CONFIG.linkDistance;
+      const fades = nodes.map((n) => fade(n.x, n.y));
+
+      // pulse intensity per node (0..1), sin-shaped over its life
+      const glow = new Map<number, number>();
+      for (const p of pulses) {
+        const t = (now - p.born) / CONFIG.pulseLife;
+        if (t >= 0 && t <= 1) glow.set(p.node, Math.max(glow.get(p.node) ?? 0, Math.sin(Math.PI * t)));
+      }
+
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i];
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d > maxD) continue;
+          const base = (1 - d / maxD) * Math.min(fades[i], fades[j]);
+          const g = Math.max(glow.get(i) ?? 0, glow.get(j) ?? 0);
+          ctx.globalAlpha = base * CONFIG.lineAlpha;
+          ctx.strokeStyle = lineColor;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          if (g > 0) {
+            ctx.globalAlpha = base * g * 0.6;
+            ctx.strokeStyle = accentColor;
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const g = glow.get(i) ?? 0;
+        ctx.globalAlpha = fades[i] * CONFIG.nodeAlpha;
+        ctx.fillStyle = lineColor;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        if (g > 0) {
+          ctx.globalAlpha = Math.max(fades[i], 0.35) * g;
+          ctx.fillStyle = accentColor;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 1.6 + 1.8 * g, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      for (const n of nodes) {
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        if (n.x < -20) n.x = width + 20;
+        else if (n.x > width + 20) n.x = -20;
+        if (n.y < -20) n.y = height + 20;
+        else if (n.y > height + 20) n.y = -20;
+      }
+      if (now - lastPulse > CONFIG.pulseEvery && nodes.length) {
+        // prefer nodes in open space so the pulse is actually visible
+        let pick = 0;
+        for (let tries = 0; tries < 8; tries++) {
+          pick = Math.floor(Math.random() * nodes.length);
+          if (fade(nodes[pick].x, nodes[pick].y) > 0.6) break;
+        }
+        pulses.push({ node: pick, born: now });
+        lastPulse = now;
+      }
+      pulses = pulses.filter((p) => now - p.born < CONFIG.pulseLife);
+      draw(now);
+      if (running) raf = requestAnimationFrame(step);
+    };
+
+    const start = () => {
+      if (running || reduceMotion.matches || !visible || document.hidden || width < CONFIG.minWidth) return;
+      running = true;
+      last = 0;
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+    const still = () => draw(performance.now());
+
+    readColors();
+    measure();
+    still();
+    canvas.classList.add('is-ready');
+    start();
+
+    new ResizeObserver(() => {
+      measure();
+      if (width < CONFIG.minWidth) stop();
+      if (!running) {
+        still();
+        start();
+      }
+    }).observe(host);
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      visible ? start() : stop();
+    }).observe(canvas);
+
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    reduceMotion.addEventListener('change', () => {
+      if (reduceMotion.matches) {
+        stop();
+        still();
+      } else start();
+    });
+
+    // Theme changes: the OS setting, or the toggle (which sets data-theme on <html>).
+    const recolor = () => {
+      readColors();
+      if (!running) still();
+    };
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+    new MutationObserver(recolor).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+</script>

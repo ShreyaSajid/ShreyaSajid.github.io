@@ -1,11 +1,15 @@
 ---
 /** Top of the home page: photo, name, role, short bio and contact links. */
 import ContactPills from './ContactPills.astro';
+import NetworkBackground from './NetworkBackground.astro';
 import { profile } from '~/data/profile';
 import { isExternal, parseLinks } from '~/lib/utils';
 ---
+<div class="intro-bg">
+<NetworkBackground />
 <section id="about" class="intro" aria-labelledby="intro-title">
   <img
+    data-net-clear
     class="photo"
     src={profile.photo}
     alt={profile.photoAlt}
@@ -15,7 +19,7 @@ import { isExternal, parseLinks } from '~/lib/utils';
     fetchpriority="high"
     decoding="async"
   />
-  <div class="text">
+  <div class="text" data-net-clear>
     <h1 id="intro-title">{profile.name}</h1>
     <p class="role">{profile.role}</p>
     <div class="bio">
@@ -34,9 +38,17 @@ import { isExternal, parseLinks } from '~/lib/utils';
     <ContactPills />
   </div>
 </section>
+</div>
 
 <style>
+  /* Full-width band so the background network spans the page width behind the intro. */
+  .intro-bg {
+    position: relative;
+    overflow: hidden;
+  }
   .intro {
+    position: relative;
+    z-index: 1;
     width: min(100% - 2 * var(--gutter), 54rem);
     margin-inline: auto;
     padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--space-8);
