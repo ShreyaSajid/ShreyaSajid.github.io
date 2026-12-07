@@ -9,8 +9,8 @@ import { isExternal, parseLinks } from '~/lib/utils';
     class="photo"
     src={profile.photo}
     alt={profile.photoAlt}
-    width="400"
-    height="400"
+    width="640"
+    height="821"
     loading="eager"
     fetchpriority="high"
     decoding="async"
@@ -37,19 +37,17 @@ import { isExternal, parseLinks } from '~/lib/utils';
 
 <style>
   .intro {
-    width: min(100% - 2 * var(--gutter), 52rem);
+    width: min(100% - 2 * var(--gutter), 54rem);
     margin-inline: auto;
     padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--space-8);
     display: grid;
-    grid-template-columns: 11rem 1fr;
+    grid-template-columns: 13rem 1fr;
     gap: var(--space-7);
     align-items: start;
   }
   .photo {
     width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    object-position: 50% 30%;
+    height: auto; /* keeps the photo's own proportions */
     border-radius: var(--radius-lg);
     background: var(--surface-2);
     border: 1px solid var(--line);
@@ -75,7 +73,7 @@ import { isExternal, parseLinks } from '~/lib/utils';
       gap: var(--space-5);
     }
     .photo {
-      width: 8rem;
+      width: 10rem;
     }
   }
 </style>

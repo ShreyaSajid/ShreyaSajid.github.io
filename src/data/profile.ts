@@ -13,7 +13,7 @@ export const profile = {
 
   links: {
     github: 'https://github.com/ShreyaSajid',
-    scholar: '<TODO: SCHOLAR_URL>',
+    scholar: 'https://scholar.google.com/citations?user=S4cxGtsAAAAJ&hl=en',
     linkedin: 'https://www.linkedin.com/in/shreya-sajid/',
   },
 
@@ -26,8 +26,8 @@ export const profile = {
     "My research is about making large multimodal models faster and cheaper to run. These models are powerful, but they're expensive at inference time, largely because they process very long sequences of tokens. I develop methods that cut this cost while keeping performance intact. Right now I'm focusing on speech and audio language models, which handle tasks like understanding, describing and generating audio.",
     'Before my PhD I did my MSc in Data Science & AI at TU/e, with a thesis at NXP Semiconductors on token reduction for audio transformers, and worked as a data scientist at Dun & Bradstreet. I also TA the Machine Learning Engineering (master level) course at TU/e.',
   ],
-  /** 480×480 crop made from profile.jpeg by scripts/make-assets.mjs. */
-  photo: '/images/profile-square.jpg',
+  /** Web copy of profile-new.jpeg (same proportions), made by scripts/make-assets.mjs. */
+  photo: '/images/profile-web.jpg',
   photoAlt: 'Portrait of Shreya Sajid',
 
   /** Footer one-liners. */

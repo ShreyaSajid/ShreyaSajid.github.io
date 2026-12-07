@@ -3,7 +3,7 @@
  *   og.png (1200×630)          ← scripts/og.html, screenshotted with headless Chrome/Edge
  *   apple-touch-icon.png (180) ← public/favicon.svg
  *   favicon.ico (32)           ← public/favicon.svg
- *   images/profile-square.jpg  ← public/images/profile.jpeg (480×480 crop for the intro)
+ *   images/profile-web.jpg     ← public/images/profile-new.jpeg (640 px wide, same proportions)
  *
  * Run: node scripts/make-assets.mjs   (set CHROME_PATH if your browser isn't found)
  * These files are committed, so CI never needs to run this.
@@ -76,13 +76,14 @@ header.writeUInt32LE(22, 18); // offset
 writeFileSync(pub('favicon.ico'), Buffer.concat([header, png32]));
 console.log('✓ public/favicon.ico');
 
-// 3. Square, web-sized copy of the profile photo for the intro (the original is kept as is).
-//    Source: the `photoSource` file below; output: public/images/profile-square.jpg (480×480).
-const photoSource = pub('images/profile.jpeg');
+// 3. Web-sized copy of the profile photo for the intro (same proportions; the original is kept as is).
+//    Source: the `photoSource` file below; output: public/images/profile-web.jpg (640 px wide).
+const photoSource = pub('images/profile-new.jpeg');
 if (existsSync(photoSource)) {
   await sharp(photoSource)
-    .resize(480, 480, { fit: 'cover', position: 'attention' })
+    .rotate() // respect camera orientation
+    .resize({ width: 640, withoutEnlargement: true })
     .jpeg({ quality: 82, mozjpeg: true })
-    .toFile(pub('images/profile-square.jpg'));
-  console.log('✓ public/images/profile-square.jpg');
+    .toFile(pub('images/profile-web.jpg'));
+  console.log('✓ public/images/profile-web.jpg');
 }

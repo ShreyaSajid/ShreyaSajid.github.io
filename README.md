@@ -131,7 +131,7 @@ order: 4
 
 ## Swap the photo and the CV
 
-- **Photo:** replace `public/images/profile.jpeg`, then run `node scripts/make-assets.mjs` to remake `profile-square.jpg`, the 480×480 crop shown in the intro.
+- **Photo:** replace `public/images/profile-new.jpeg`, then run `node scripts/make-assets.mjs` to remake `profile-web.jpg`, the 640 px-wide copy shown in the intro. It keeps the photo's own proportions, with no cropping.
 - **CV:** replace `public/cv/ShreyaSajid_CV.pdf` (keep the file name). Every `cv` link opens the PDF directly, and `/cv/` forwards to it. If the file is ever removed, `/cv/` falls back to an HTML timeline. Keep private details like your phone number out of this PDF, because it is public.
 
 ## Change colors and fonts
