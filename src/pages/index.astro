@@ -15,13 +15,6 @@ const news = allNews.slice(0, 5);
 <Base>
   <Hero />
 
-  <section id="research" class="section wrap-wide" aria-labelledby="research-title">
-    <h2 id="research-title" class="section-title">research <span class="label">papers & preprints</span></h2>
-    <div class="research-grid">
-      {research.map((entry, i) => <ResearchCard entry={entry} wide={i === 0} />)}
-    </div>
-  </section>
-
   <section id="news" class="section wrap" aria-labelledby="news-title">
     <h2 id="news-title" class="section-title">news</h2>
     <NewsList items={news} />
@@ -29,6 +22,12 @@ const news = allNews.slice(0, 5);
     {allNews.length <= 5 && <p class="more"><a href="/news/">news archive →</a></p>}
   </section>
 
+  <section id="research" class="section wrap-wide" aria-labelledby="research-title">
+    <h2 id="research-title" class="section-title">research <span class="label">papers & preprints</span></h2>
+    <div class="research-grid">
+      {research.map((entry, i) => <ResearchCard entry={entry} wide={i === 0} />)}
+    </div>
+  </section>
 
   <section id="projects" class="section wrap-wide" aria-labelledby="projects-title">
     <h2 id="projects-title" class="section-title">other projects</h2>
