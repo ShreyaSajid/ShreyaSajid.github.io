@@ -39,13 +39,13 @@ src/
     projects/      one .md per project  → "other projects" cards
     news/          one .md per news item
   data/
-    profile.ts     name, tagline, links, bio, manifesto lines, footer one-liners
+    profile.ts     name, role, intro bio, links, footer one-liners
     experience.ts  work + teaching timeline
     education.ts   degrees
   styles/
     tokens.css     colors (light + dark), type scale, spacing  ← re-theme here
     global.css     base styles
-  components/      Hero, Manifesto, ResearchCard, TokenStrip, Footer, ...
+  components/      Hero (intro), ResearchCard, ProjectCard, Timeline, Footer, ...
   layouts/Base.astro   <head> (SEO, Open Graph), nav, footer
   pages/           index, news, cv, 404, research/[slug]
 public/            served as-is: favicon, og.png, robots.txt, images/, cv/
@@ -124,14 +124,14 @@ order: 4
 ---
 ```
 
-## Edit the bio, manifesto, links or timeline
+## Edit the intro, links or timeline
 
-- `src/data/profile.ts`: tagline, hero line, manifesto lines, bio paragraphs, email, social links, and footer "currently / previously".
-- `src/data/experience.ts` and `src/data/education.ts`: the timeline, which appears on the home page and on `/cv/`.
+- `src/data/profile.ts`: role line, intro paragraphs (the bio at the top of the page), tagline (used for search results and link previews), email, social links, and footer "currently / previously".
+- `src/data/experience.ts` and `src/data/education.ts`: the timeline, which appears on the home page and on `/cv/`. Each job has a list of `points` (bullets) and an optional `link`.
 
 ## Swap the photo and the CV
 
-- **Photo:** replace `public/images/profile.jpg` with a square image of about 480×480 px or larger (keep the same file name). Update `photoAlt` in `profile.ts` if you like.
+- **Photo:** replace `public/images/profile.jpeg`, then run `node scripts/make-assets.mjs` to remake `profile-square.jpg`, the 480×480 crop shown in the intro.
 - **CV:** drop your PDF at `public/cv/ShreyaSajid_CV.pdf`. The `/cv/` page detects it at build time and shows a download button plus an inline viewer. Until the file exists, the page shows only the HTML timeline, so there's no broken link.
 
 ## Change colors and fonts

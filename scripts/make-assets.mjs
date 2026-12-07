@@ -3,7 +3,7 @@
  *   og.png (1200×630)          ← scripts/og.html, screenshotted with headless Chrome/Edge
  *   apple-touch-icon.png (180) ← public/favicon.svg
  *   favicon.ico (32)           ← public/favicon.svg
- *   images/profile.jpg         ← placeholder portrait (only if the file doesn't exist yet)
+ *   images/profile-square.jpg  ← public/images/profile.jpeg (480×480 crop for the intro)
  *
  * Run: node scripts/make-assets.mjs   (set CHROME_PATH if your browser isn't found)
  * These files are committed, so CI never needs to run this.
@@ -76,18 +76,13 @@ header.writeUInt32LE(22, 18); // offset
 writeFileSync(pub('favicon.ico'), Buffer.concat([header, png32]));
 console.log('✓ public/favicon.ico');
 
-// 3. Placeholder profile photo (never overwrites a real one)
-if (!existsSync(pub('images/profile.jpg'))) {
-  const placeholder = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
-    <rect width="480" height="480" fill="#f2f0eb"/>
-    <circle cx="240" cy="190" r="78" fill="#e3e0d9"/>
-    <path d="M90 480c10-96 72-150 150-150s140 54 150 150z" fill="#e3e0d9"/>
-    <g transform="translate(372 372) scale(2.4)" fill="none" stroke-width="2.6" stroke-linecap="round">
-      <rect width="32" height="32" rx="8" fill="#191816" stroke="none"/>
-      <path stroke="#faf9f6" d="M13.6 11.6C12.8 10.6 11.6 10 10.2 10 8.2 10 6.8 11.1 6.8 12.7c0 3.9 7 2 7 5.9 0 1.8-1.5 2.9-3.7 2.9-1.6 0-3-.6-3.9-1.8"/>
-      <path stroke="#ff7a5c" d="M25.2 11.6C24.4 10.6 23.2 10 21.8 10c-2 0-3.4 1.1-3.4 2.7 0 3.9 7 2 7 5.9 0 1.8-1.5 2.9-3.7 2.9-1.6 0-3-.6-3.9-1.8"/>
-    </g>
-  </svg>`;
-  await sharp(Buffer.from(placeholder)).jpeg({ quality: 82, mozjpeg: true }).toFile(pub('images/profile.jpg'));
-  console.log('✓ public/images/profile.jpg (placeholder)');
+// 3. Square, web-sized copy of the profile photo for the intro (the original is kept as is).
+//    Source: the `photoSource` file below; output: public/images/profile-square.jpg (480×480).
+const photoSource = pub('images/profile.jpeg');
+if (existsSync(photoSource)) {
+  await sharp(photoSource)
+    .resize(480, 480, { fit: 'cover', position: 'attention' })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(pub('images/profile-square.jpg'));
+  console.log('✓ public/images/profile-square.jpg');
 }

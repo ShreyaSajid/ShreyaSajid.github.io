@@ -2,12 +2,10 @@
 import { getCollection } from 'astro:content';
 import Base from '~/layouts/Base.astro';
 import Hero from '~/components/Hero.astro';
-import Manifesto from '~/components/Manifesto.astro';
 import ResearchCard from '~/components/ResearchCard.astro';
 import ProjectCard from '~/components/ProjectCard.astro';
 import NewsList from '~/components/NewsList.astro';
 import Timeline from '~/components/Timeline.astro';
-import About from '~/components/About.astro';
 import { sortByDateDesc, sortResearch } from '~/lib/utils';
 
 const research = sortResearch((await getCollection('research')).filter((r) => r.data.featured));
@@ -17,7 +15,6 @@ const news = allNews.slice(0, 5);
 ---
 <Base>
   <Hero />
-  <Manifesto />
 
   <section id="research" class="section wrap-wide" aria-labelledby="research-title">
     <h2 id="research-title" class="section-title">research <span class="label">papers & preprints</span></h2>
@@ -45,7 +42,6 @@ const news = allNews.slice(0, 5);
     </div>
   </section>
 
-  <About />
 </Base>
 
 <style>

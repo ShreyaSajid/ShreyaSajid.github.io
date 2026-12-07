@@ -1,119 +1,70 @@
 ---
+/** Top of the home page: photo, name, role, short bio and contact links. */
 import ContactPills from './ContactPills.astro';
 import { profile } from '~/data/profile';
-
-// A tiny "pruning" demo: 32 tokens in, 8 kept. Deterministic, decorative.
-const N = 32;
-const kept = new Set([2, 5, 6, 11, 17, 18, 24, 29]);
 ---
-<section class="hero wrap" aria-labelledby="hero-title">
-  <p class="label eyebrow">{profile.role}</p>
-  <h1 id="hero-title">
-    <span class="hi">hi, i'm {profile.firstName}.</span>
-    <span class="line">{profile.heroLine} <em>{profile.heroAccent}</em></span>
-  </h1>
-
-  <div class="tokens" aria-hidden="true">
-    {Array.from({ length: N }, (_, i) => (
-      <span class:list={['t', { keep: kept.has(i) }]} style={`--i:${i}`} />
-    ))}
-    <span class="label tokens-note">32 tokens in, 8 kept</span>
+<section id="about" class="intro" aria-labelledby="intro-title">
+  <img
+    class="photo"
+    src={profile.photo}
+    alt={profile.photoAlt}
+    width="400"
+    height="400"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div class="text">
+    <h1 id="intro-title">{profile.name}</h1>
+    <p class="role">{profile.role}</p>
+    <div class="bio">
+      {profile.bio.map((p) => <p>{p}</p>)}
+    </div>
+    <ContactPills />
   </div>
-
-  <p class="lede">{profile.tagline}</p>
-  <ContactPills />
-  <a class="look label" href="#manifesto">look around <span aria-hidden="true">↓</span></a>
 </section>
 
 <style>
-  .hero {
-    padding-top: clamp(3.5rem, 2rem + 8vw, 8rem);
-    padding-bottom: var(--space-8);
+  .intro {
+    width: min(100% - 2 * var(--gutter), 52rem);
+    margin-inline: auto;
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem) var(--space-8);
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: var(--space-7);
+    align-items: start;
   }
-  .eyebrow {
-    margin-bottom: var(--space-5);
+  .photo {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
   }
   h1 {
-    font-size: var(--step-4);
-    letter-spacing: -0.045em;
-    line-height: 1.02;
+    font-size: var(--step-3);
+    letter-spacing: -0.035em;
   }
-  .hi {
-    display: block;
+  .role {
     color: var(--muted);
-    font-weight: 500;
+    margin-top: var(--space-2);
   }
-  .line {
-    display: block;
+  .bio {
+    margin-block: var(--space-5) var(--space-6);
   }
-  em {
-    font-style: normal;
-    color: var(--accent);
+  .bio p + p {
+    margin-top: 1em;
   }
 
-  .tokens {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    margin-block: var(--space-6) var(--space-5);
-  }
-  .t {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    border: 1.2px solid var(--line-strong);
-  }
-  .t.keep {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .tokens-note {
-    margin-left: var(--space-3);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* Every token starts lit, then the unimportant ones get "pruned". */
-    .t:not(.keep) {
-      animation: prune 600ms var(--ease) both;
-      animation-delay: calc(500ms + var(--i) * 28ms);
+  @media (max-width: 40rem) {
+    .intro {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
     }
-    @keyframes prune {
-      from {
-        background: var(--accent);
-        border-color: var(--accent);
-        transform: scale(1);
-      }
-      60% {
-        transform: scale(0.7);
-      }
-      to {
-        background: transparent;
-        transform: scale(1);
-      }
-    }
-  }
-
-  .lede {
-    font-size: var(--step-1);
-    color: var(--muted);
-    max-width: 34rem;
-    margin-bottom: var(--space-6);
-  }
-  .look {
-    display: inline-flex;
-    gap: 0.4em;
-    margin-top: var(--space-8);
-    text-decoration: none;
-    font-size: var(--step--1);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .look span {
-      display: inline-block;
-      animation: bob 2.4s var(--ease) infinite;
-    }
-    @keyframes bob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(4px); }
+    .photo {
+      width: 8rem;
     }
   }
 </style>

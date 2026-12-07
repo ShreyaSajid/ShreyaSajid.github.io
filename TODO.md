@@ -4,7 +4,7 @@ Values starting with `<TODO` are hidden on the site until you replace them, so n
 
 ## Links (`src/data/profile.ts`)
 
-- [ ] `links.scholar`: `'<TODO: SCHOLAR_URL>'` → your Google Scholar profile URL. Adds the **scholar** pill in the hero and a footer tile.
+- [ ] `links.scholar`: `'<TODO: SCHOLAR_URL>'` → your Google Scholar profile URL. Adds the **scholar** pill at the top of the page and a footer tile.
 - [ ] `links.linkedin`: `'<TODO: LINKEDIN_URL>'` → your LinkedIn URL. Adds the **linkedin** pill and footer tile.
 - [x] `links.github` is set to `https://github.com/ShreyaSajid`. Check it's right.
 
@@ -20,13 +20,9 @@ Values starting with `<TODO` are hidden on the site until you replace them, so n
 
 ## Files to drop in (`public/`)
 
-- [ ] `public/images/profile.jpg`: replace the placeholder with your photo, square, about 480 px or larger.
+- [x] Profile photo added.
 - [ ] `public/cv/ShreyaSajid_CV.pdf`: your CV. The `/cv/` page picks it up automatically on the next build.
 
 ## Copy to review
 
-- [ ] `profile.ts → manifesto`: lines 1, 3 and 4 are my drafts. Line 2 uses your wording.
-- [ ] `profile.ts → bio`: polished from your draft. It also mentions the TA role.
-- [ ] `profile.ts → heroLine / heroAccent`: "i make audio language models **faster.**"
-- [ ] `src/data/experience.ts`: I added the city "Daejeon" for Woosong University (your CV said only "KR"). Remove it if you'd rather not show it.
 - [ ] `src/content/projects/*.md`: titles were shortened slightly for the cards. Check that you're happy with them.
