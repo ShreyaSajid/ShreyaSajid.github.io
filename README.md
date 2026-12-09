@@ -38,6 +38,7 @@ src/
     research/      one .md per paper    → /research/<file-name>/
     projects/      one .md per project  → "other projects" cards
     news/          one .md per news item
+    blog/          one .md/.mdx per post → /blog/<file-name>/
   data/
     profile.ts     name, role, intro bio, links, footer one-liners
     experience.ts  work + teaching timeline
@@ -47,7 +48,7 @@ src/
     global.css     base styles
   components/      Hero (intro), ResearchCard, ProjectCard, Timeline, Footer, ...
   layouts/Base.astro   <head> (SEO, Open Graph), nav, footer
-  pages/           index, news, cv, 404, research/[slug]
+  pages/           index, news, cv, 404, research/[slug], blog/index, blog/[slug]
 public/            served as-is: favicon, og.png, robots.txt, images/, cv/
 scripts/           make-assets.mjs + og.html (regenerate og.png and icons)
 ```
@@ -106,6 +107,30 @@ link: /research/my-paper/      # optional, internal or external
 ```
 
 The home page shows the latest 5. `/news/` shows everything, grouped by year.
+
+## Add a blog post
+
+Create `src/content/blog/my-post.mdx`. The file name becomes the URL (`/blog/my-post/`). Put its images in `public/images/blog/my-post/`.
+
+```mdx
+---
+title: My post
+description: One or two sentences for cards, search results and link previews.
+date: 2027-01-15
+thumbnail: /images/blog/my-post/thumbnail.webp   # optional; cards fall back to a token strip
+thumbnailAlt: What the thumbnail shows
+tags: [efficient AI]
+draft: true                    # visible in `npm run dev`, left out of the build
+---
+
+import BlogFigure from '~/components/BlogFigure.astro';
+
+Text in Markdown.
+
+<BlogFigure src="/images/blog/my-post/fig.png" alt="What the figure shows" maxWidth="24rem">**Fig 1.** Caption, with a citation [[1]](#ref-1).</BlogFigure>
+```
+
+`BlogFigure` takes `maxWidth` (so small diagrams aren't blown up) and `wide` (lets a detailed figure break out of the text column). For numbered references, end the post with `<ol class="refs"><li id="ref-1">…</li></ol>` and cite with `[[1]](#ref-1)`; see `data-centric-compression.mdx`. The home page shows the two newest posts; `/blog/` lists them all.
 
 ## Add a project
 

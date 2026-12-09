@@ -65,4 +65,22 @@ const news = defineCollection({
   }),
 });
 
-export const collections = { research, projects, news };
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string(),
+    /** One or two sentences: shown on cards, under the title, and as the search/social description. */
+    description: z.string(),
+    date: z.coerce.date(),
+    /** Set when you revise a post substantially. */
+    updated: z.coerce.date().optional(),
+    /** Path under public/, e.g. "/images/blog/my-post/thumbnail.webp". Used on cards, the post header and social previews. */
+    thumbnail: optional,
+    thumbnailAlt: optional,
+    tags: z.array(z.string()).default([]),
+    /** Drafts show up in `npm run dev` but are left out of the built site. */
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { research, projects, news, blog };

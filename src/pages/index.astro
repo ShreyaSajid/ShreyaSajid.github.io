@@ -5,12 +5,16 @@ import Hero from '~/components/Hero.astro';
 import ResearchCard from '~/components/ResearchCard.astro';
 import ProjectCard from '~/components/ProjectCard.astro';
 import NewsList from '~/components/NewsList.astro';
+import BlogCard from '~/components/BlogCard.astro';
+import { getPosts } from '~/lib/blog';
 import { sortByDateDesc, sortResearch } from '~/lib/utils';
 
 const research = sortResearch((await getCollection('research')).filter((r) => r.data.featured));
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const allNews = sortByDateDesc(await getCollection('news'));
 const news = allNews.slice(0, 5);
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, 2);
 ---
 <Base>
   <Hero />
@@ -29,6 +33,16 @@ const news = allNews.slice(0, 5);
     </div>
   </section>
 
+  {posts.length > 0 && (
+    <section id="blog" class="section wrap-wide" aria-labelledby="blog-title">
+      <h2 id="blog-title" class="section-title">blog <span class="label">writing</span></h2>
+      <div class="blog-grid">
+        {posts.map((post) => <BlogCard post={post} />)}
+      </div>
+      {allPosts.length > posts.length && <p class="more"><a href="/blog/">all posts →</a></p>}
+    </section>
+  )}
+
   <section id="projects" class="section wrap-wide" aria-labelledby="projects-title">
     <h2 id="projects-title" class="section-title">other projects</h2>
     <div class="project-grid">
@@ -42,6 +56,11 @@ const news = allNews.slice(0, 5);
   .research-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-5);
+  }
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
     gap: var(--space-5);
   }
   .project-grid {

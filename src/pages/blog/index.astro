@@ -1,0 +1,40 @@
+---
+import Base from '~/layouts/Base.astro';
+import BlogCard from '~/components/BlogCard.astro';
+import { getPosts } from '~/lib/blog';
+
+const posts = await getPosts();
+---
+<Base title="blog" description="Writing by Shreya Sajid on efficient AI, token compression and multimodal models.">
+  <section class="section wrap-wide page">
+    <a class="back label" href="/">← home</a>
+    <h1>blog</h1>
+    <p class="muted intro">notes on efficient AI, token compression and whatever else I'm thinking about.</p>
+    {posts.length > 0 ? (
+      <div class="grid">
+        {posts.map((post) => <BlogCard post={post} headingLevel="h2" />)}
+      </div>
+    ) : (
+      <p class="muted">nothing here yet.</p>
+    )}
+  </section>
+</Base>
+
+<style>
+  h1 {
+    font-size: var(--step-4);
+    margin-top: var(--space-5);
+  }
+  .intro {
+    margin-block: var(--space-3) var(--space-7);
+    max-width: 38rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-5);
+  }
+  .back {
+    text-decoration: none;
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+title: A Shift Toward Data-Centric Compression
+description: Efficient AI used to mean smaller models. Today the bottleneck is how many tokens a model has to look at, and most recent methods can be read as different answers to which tokens matter, which are redundant, and when it is safe to forget.
+date: 2026-12-09
+thumbnail: /images/blog/data-compression-blog1/thumbnail.webp
+thumbnailAlt: An image split into a grid of patches flows through a glowing funnel and comes out as a much smaller set of patches.
+tags:
+  - token compression
+  - efficient AI
+  - multimodal
+---
+
+import BlogFigure from '~/components/BlogFigure.astro';
+
+For a long time, *'Efficient AI'* mostly meant smaller models. We quantized weights, pruned layers, distilled teachers into students, and celebrated whenever parameter counts went down without performance collapsing. That framing made sense when model size was the only dominant cost. But that assumption is quietly breaking.
+
+Today's bottleneck is no longer just how big a model is, but how much data it has to process: long text contexts, high-resolution images, hours of audio and video. Even when the model itself is frozen, inference still chokes because attention scales with sequence length, not parameter count. Once we notice this, efficiency stops being just a model-centric problem and also becomes a data-centric one. The question shifts from 'How do we shrink the network?' to 'How do we reduce what the network has to look at?'
+
+In modern architectures, that 'data' appears as tokens. Whether they come from words, image patches, video frames, or audio segments, tokens are the units over which computation scales. Compressing data therefore means compressing tokens. Seen through this lens, a wide range of recent methods across modalities can be understood as forms of token compression. Despite their surface differences, most of them revolve around three core questions:
+
+1. Which tokens matter?
+2. Which tokens are redundant?
+3. When is it safe to forget?
+
+Different papers answer these questions in quite different ways. As illustrated in Figure 1, these diverse approaches can be categorized into a structured taxonomy based on their underlying mechanisms (such as attention, similarity, query or transformation-based compression) and the specific modalities they target.
+
+<BlogFigure wide src="/images/blog/data-compression-blog1/token_compression_taxonomy.png" alt="A taxonomy table. Four mechanism families (attention, similarity, query and transformation) each branch into image, video and audio, and each branch lists representative methods: for example ToMe and PuMer under similarity for images, A-ToMe under similarity for audio, BLIP-2 style token distillation under query, and LLaMA-VID under transformation for video.">**Fig 1.** A taxonomy of token compression methods, categorized according to their underlying mechanism and dominant modality, largely inspired from [[3]](#ref-3).</BlogFigure>
+
+## Attention-based
+
+<BlogFigure src="/images/blog/data-compression-blog1/attention_illustration.svg" maxWidth="18rem" alt="Four input tokens each send a class-attention score to a CLS token; only the two highest-scoring tokens are kept, together with CLS, for the next layer.">**Fig 2.** An example illustration of a naïve attention-based token pruning method called Top-K [[1]](#ref-1).</BlogFigure>
+
+**Attention-based methods** are often the most intuitive starting point. The underlying assumption is simple: if a model assigns little attention to a token, that token is likely unimportant. Removing it reduces the sequence length and, in turn, computation. As illustrated in Fig. 2, which shows the Top-K token pruning method [[1]](#ref-1), this approach computes a class-attention score for each input token with respect to the CLS token and retains only the Top-K scoring tokens for subsequent layers.
+
+While this works reasonably well in shallow or unimodal settings, it tends to break down in deeper or multimodal models. Attention is inherently layer-dependent. A token that appears unimportant early on may become critical later, particularly once cross-modal interactions or higher-level semantics emerge. As a result, pruning decisions made too early can remove information that the model has not yet learned to exploit.
+
+Several recent analyses highlight this failure mode: pruning based on a single layer often introduces errors that only surface downstream. Balanced Token Pruning [[4]](#ref-4) makes this trade-off explicit by separating the effect of pruning on the current layer from its impact on future layers. They show that attention-based pruning lacks a single-layer criterion that is optimal across depth. As a result, we understand that attention alone is not a stable importance signal.
+
+Multi-stage approaches extend this idea by delaying decisions. In methods like MustDrop [[5]](#ref-5), tokens are evaluated during vision encoding, again during prefilling when text semantics appear, and once more during decoding. Only tokens that are consistently deemed irrelevant across stages are removed.
+
+## Similarity-based
+
+<BlogFigure src="/images/blog/data-compression-blog1/similarity_illustration.png" maxWidth="34rem" alt="Three steps of token merging. Each token in set A is matched with its most similar token in set B; only the most similar edges are kept; the matched tokens are merged by averaging, leaving fewer tokens.">**Fig 3.** An example illustration of a naïve token merging method called ToMe [[2]](#ref-2).</BlogFigure>
+
+Across modalities, tokens are often redundant by construction. Adjacent audio frames may often encode the same phonetic content. Neighboring image patches may frequently describe the same surface. Consecutive video frames can be nearly identical. In such cases, the question is whether all of these tokens are actually needed.
+
+**Similarity-based methods** exploit this redundancy directly. Rather than deleting tokens outright, they merge tokens that encode similar information. As illustrated in Fig. 3, this typically involves identifying pairs or groups of tokens with high representational overlap, often measured using metrics such as cosine similarity, and collapsing them into a single shared token. In speech, Adjacent Token Merging [[6]](#ref-6) combines neighboring frames, preserving temporal order while reducing sequence length. In vision-language models, prune-and-merge hybrids [[7]](#ref-7), [[8]](#ref-8) first keep a small set of salient tokens, then merge nearby or related tokens into them.
+
+As a result, similarity-based approaches tend to be more conservative and robust. They avoid relying on potentially unstable importance estimates and instead operate under the assumption that redundancy is inherent in the input representation and can be removed with limited risk to downstream performance.
+
+## Query-based
+
+<BlogFigure src="/images/blog/data-compression-blog1/query_illustration.svg" maxWidth="28rem" alt="A frozen encoder feeds a cross-attention block, which a small set of learned query tokens attends through; the resulting distilled tokens are passed to a frozen LLM.">**Fig 4.** An illustration of what a query-based token compression method would look like (inspired from [[3]](#ref-3)).</BlogFigure>
+
+In multimodal models, a large fraction of tokens may never be relevant to the user's question. A detailed background patch in an image might be useless for one query and critical for another. As illustrated in Fig. 4, models like BLIP-2 [[10]](#ref-10) address this by introducing a small set of learnable query tokens that perform cross-attention over a frozen encoder. These queries selectively extract only the most relevant visual or audio tokens and pass them to a frozen language model.
+
+This approach is effective because compression is guided directly by task semantics rather than generic importance heuristics. It also explains why query-guided pruning often works better in multimodal reasoning than purely attention-based heuristics. However, this benefit comes with trade-offs. **Query-based compression** is inherently context-dependent: the same input may yield different compressed representations under different prompts, which can complicate reuse, caching, and systematic evaluation.
+
+## Transformation-based
+
+<BlogFigure src="/images/blog/data-compression-blog1/transform.svg" maxWidth="20rem" alt="A 4×4 grid of tokens is mapped by pooling or convolution onto a 2×2 grid, with each 2×2 block of the larger grid becoming a single token.">**Fig 5.** An illustration of transformation-based compression methods (inspired from [[3]](#ref-3)).</BlogFigure>
+
+Some approaches avoid token selection entirely by changing how inputs are represented. Instead of generating a large number of fine-grained tokens and compressing them later, **transformation-based methods** produce a smaller token set from the start. Pooling, striding, subsampling, or architectural redesign fall into this category. As illustrated in Fig. 5, this compression happens implicitly through the representation itself, by mapping dense input regions to a coarser token grid.
+
+For example, in LLaMA-VID [[9]](#ref-9), rather than encoding each frame into hundreds of patch tokens, each frame is represented using just two tokens: one capturing global context and one capturing content. This kind of compression does not adapt to the input or task, but it scales well and avoids the complexity of dynamic pruning logic.
+
+## Conclusion
+
+Seen together, these families of methods suggest a broader shift in how we think about efficiency. Token compression is not merely a trick to make models faster; it is an implicit statement about what information is worth representing at all. Tokens carry structure, order, and semantics that interact across layers and modalities. Much of the current research can be reinterpreted as different answers to a single unresolved question: *when* does the model know enough to safely compress? Looking ahead, the most promising directions likely lie in hybrid and adaptive schemes that treat compression as a progressive process rather than a one-shot decision.
+
+As inputs continue to grow and model sizes plateau, data-centric compression moves from an implementation detail to a design choice. Efficiency is therefore shaped not just by model size, but by the mechanisms that regulate which information is retained across layers.
+
+## References
+
+<ol class="refs">
+  <li id="ref-1">Xu, Xuwei, Changlin Li, Yudong Chen, Xiaojun Chang, Jiajun Liu, and Sen Wang. 2023. "No Token Left Behind: Efficient Vision Transformer via Dynamic Token Idling." *arXiv preprint* arXiv:2310.05654. [arxiv.org/abs/2310.05654](https://arxiv.org/abs/2310.05654)</li>
+  <li id="ref-2">Bolya, Daniel, Cheng-Yang Fu, Xiaoliang Dai, Peizhao Zhang, Christoph Feichtenhofer, and Judy Hoffman. 2023. "Token Merging: Your ViT But Faster." *arXiv preprint* arXiv:2210.09461. [arxiv.org/abs/2210.09461](https://arxiv.org/abs/2210.09461)</li>
+  <li id="ref-3">Shao, Kele, Keda Tao, Kejia Zhang, Sicheng Feng, Mu Cai, Yuzhang Shang, Haoxuan You, Can Qin, Yang Sui, and Huan Wang. 2025. "When Tokens Talk Too Much: A Survey of Multimodal Long-Context Token Compression across Images, Videos, and Audios." *arXiv preprint* arXiv:2507.20198. [arxiv.org/abs/2507.20198](https://arxiv.org/abs/2507.20198)</li>
+  <li id="ref-4">Li, Kaiyuan, Xiaoyue Chen, Chen Gao, Yong Li, and Xinlei Chen. 2025. "Balanced Token Pruning: Accelerating Vision Language Models Beyond Local Optimization." *arXiv preprint* arXiv:2505.22038. [arxiv.org/abs/2505.22038](https://arxiv.org/abs/2505.22038)</li>
+  <li id="ref-5">Liu, Ting, Liangtao Shi, Richang Hong, Yue Hu, Quanjun Yin, and Linfeng Zhang. 2024. "Multi-Stage Vision Token Dropping: Towards Efficient Multimodal Large Language Model." *arXiv preprint* arXiv:2411.10803. [arxiv.org/abs/2411.10803](https://arxiv.org/abs/2411.10803)</li>
+  <li id="ref-6">Li, Yuang, Yu Wu, Jinyu Li, and Shujie Liu. 2023. "Accelerating Transducers through Adjacent Token Merging." *arXiv preprint* arXiv:2306.16009. [arxiv.org/abs/2306.16009](https://arxiv.org/abs/2306.16009)</li>
+  <li id="ref-7">Cao, Qingqing, Bhargavi Paranjape, and Hannaneh Hajishirzi. 2023. "PuMer: Pruning and Merging Tokens for Efficient Vision Language Models." *arXiv preprint* arXiv:2305.17530. [arxiv.org/abs/2305.17530](https://arxiv.org/abs/2305.17530)</li>
+  <li id="ref-8">Shang, Yuzhang, Mu Cai, Bingxin Xu, Yong Jae Lee, and Yan Yan. 2024. "LLaVA-PruMerge: Adaptive Token Reduction for Efficient Large Multimodal Models." *arXiv preprint* arXiv:2403.15388. [arxiv.org/abs/2403.15388](https://arxiv.org/abs/2403.15388)</li>
+  <li id="ref-9">Li, Yanwei, Chengyao Wang, and Jiaya Jia. 2023. "LLaMA-VID: An Image Is Worth 2 Tokens in Large Language Models." *arXiv preprint* arXiv:2311.17043. [arxiv.org/abs/2311.17043](https://arxiv.org/abs/2311.17043)</li>
+  <li id="ref-10">Li, Junnan, Dongxu Li, Silvio Savarese, and Steven Hoi. 2023. "BLIP-2: Bootstrapping Language-Image Pre-Training with Frozen Image Encoders and Large Language Models." *arXiv preprint* arXiv:2301.12597. [arxiv.org/abs/2301.12597](https://arxiv.org/abs/2301.12597)</li>
+</ol>

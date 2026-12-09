@@ -1,0 +1,84 @@
+---
+/**
+ * A figure inside a blog post (use it from .mdx files). The caption goes between the tags
+ * and may contain Markdown, e.g. links to references:
+ *
+ *   <BlogFigure src="/images/blog/my-post/fig.png" alt="…" maxWidth="24rem">**Fig 1.** Caption [[3]](#ref-3)</BlogFigure>
+ *
+ * - maxWidth: cap for small diagrams so they are not blown up to the full column.
+ * - wide: lets a detailed figure break out of the text column (up to 60rem).
+ * Clicking the figure opens the image file full size.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
+
+interface Props {
+  src: string;
+  alt: string;
+  maxWidth?: string;
+  wide?: boolean;
+}
+const { src, alt, maxWidth, wide = false } = Astro.props;
+
+// Real size for width/height attributes (prevents layout shift). Works for SVG too.
+let width: number | undefined;
+let height: number | undefined;
+const file = join(process.cwd(), 'public', src);
+if (src.startsWith('/') && existsSync(file)) {
+  const meta = await sharp(file).metadata();
+  width = meta.width;
+  height = meta.height;
+}
+---
+<figure class:list={['bfig', { 'bfig--wide': wide }]}>
+  <a class="frame" href={src} title="open full-size figure">
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      style={maxWidth ? `max-width: min(100%, ${maxWidth})` : undefined}
+    />
+  </a>
+  {Astro.slots.has('default') && (
+    <figcaption><slot /></figcaption>
+  )}
+</figure>
+
+<style>
+  .bfig {
+    margin-block: var(--space-6);
+  }
+  .bfig--wide {
+    --w: min(100vw - 2 * var(--gutter), 60rem);
+    width: var(--w);
+    margin-inline: calc((100% - var(--w)) / 2);
+  }
+  /* Diagrams assume a white page: keep a light card behind them in dark mode too. */
+  .frame {
+    display: block;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: light-dark(#ffffff, #f4f2ee);
+    cursor: zoom-in;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  figcaption {
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--step--1);
+    text-align: center;
+    text-wrap: balance;
+  }
+  figcaption :global(strong) {
+    color: var(--text);
+  }
+</style>

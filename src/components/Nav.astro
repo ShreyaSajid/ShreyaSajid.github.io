@@ -7,6 +7,7 @@ const isHome = path === '/';
 const items = [
   { label: 'home', href: '/', current: isHome, cls: 'nav-home' },
   { label: 'research', href: '/#research', current: path.startsWith('/research') },
+  { label: 'blog', href: '/blog/', current: path.startsWith('/blog') },
   { label: 'about', href: '/#about', current: false },
   { label: 'cv', href: cvHref, current: path === '/cv' },
   { label: 'contact', href: '#contact', current: false },

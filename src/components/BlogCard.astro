@@ -1,0 +1,121 @@
+---
+import Figure from './Figure.astro';
+import Icon from './Icon.astro';
+import { isoDate, monthYear } from '~/lib/utils';
+import { readingTime, type Post } from '~/lib/blog';
+
+interface Props {
+  post: Post;
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, headingLevel = 'h3' } = Astro.props;
+const d = post.data;
+const H = headingLevel;
+---
+<article class="bcard reveal">
+  <Figure
+    seed={post.id}
+    image={d.thumbnail}
+    alt={d.thumbnailAlt}
+    variant="wave"
+    fit="cover"
+    sizes="(min-width: 68rem) 34rem, (min-width: 48rem) 50vw, 100vw"
+  />
+  <div class="body">
+    <p class="label">
+      <time datetime={isoDate(d.date)}>{monthYear(d.date)}</time> · {readingTime(post)}
+      {d.draft && <span class="draft"> · draft</span>}
+    </p>
+    <H class="title"><a href={`/blog/${post.id}/`}>{d.title}</a></H>
+    <p class="desc">{d.description}</p>
+  </div>
+  <span class="arrow" aria-hidden="true"><Icon name="arrow-up-right" /></span>
+</article>
+
+<style>
+  .bcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+    transition: transform 320ms var(--ease), box-shadow 320ms var(--ease), border-color 320ms var(--ease);
+  }
+  .bcard:hover,
+  .bcard:focus-within {
+    border-color: var(--line-strong);
+    box-shadow: 0 1px 2px var(--shadow), 0 18px 40px -16px var(--shadow-lg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bcard:hover,
+    .bcard:focus-within {
+      transform: translateY(-4px) scale(1.008);
+    }
+  }
+  .bcard :global(.figure) {
+    border-bottom: 1px solid var(--line);
+  }
+  .body {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    padding-right: calc(var(--space-5) + 2.5rem);
+  }
+  .draft {
+    color: var(--accent);
+  }
+  .title {
+    font-size: var(--step-2);
+    margin-block: var(--space-2);
+  }
+  .title a {
+    text-decoration: none;
+  }
+  /* The whole card is clickable via the title link. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .bcard:has(.title a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .bcard:hover .title a {
+    color: inherit;
+  }
+  .desc {
+    color: var(--muted);
+  }
+  .arrow {
+    position: absolute;
+    right: var(--space-5);
+    bottom: var(--space-6);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    color: var(--text);
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .arrow :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .bcard:hover .arrow {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bcard:hover .arrow {
+      transform: rotate(45deg);
+    }
+  }
+</style>
