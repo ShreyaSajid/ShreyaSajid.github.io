@@ -5,11 +5,11 @@ import { getPosts } from '~/lib/blog';
 
 const posts = await getPosts();
 ---
-<Base title="blog" description="Writing by Shreya Sajid on efficient AI, token compression and multimodal models.">
+<Base title="blog" description="Writing by Shreya Sajid on efficient AI, audio and beyond.">
   <section class="section wrap-wide page">
     <a class="back label" href="/">← home</a>
     <h1>blog</h1>
-    <p class="muted intro">notes on efficient AI, token compression and whatever else I'm thinking about.</p>
+    <p class="muted intro">notes on efficient AI, audio &amp; beyond (:</p>
     {posts.length > 0 ? (
       <div class="grid">
         {posts.map((post) => <BlogCard post={post} headingLevel="h2" />)}

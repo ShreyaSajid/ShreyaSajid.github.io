@@ -37,7 +37,7 @@ const thumb = isSet(d.thumbnail) ? d.thumbnail : undefined;
     </header>
 
     {thumb && (
-      <div class="wrap-wide hero">
+      <div class="wrap hero">
         <img src={thumb} alt={d.thumbnailAlt ?? ''} loading="eager" decoding="async" />
       </div>
     )}
@@ -82,8 +82,6 @@ const thumb = isSet(d.thumbnail) ? d.thumbnail : undefined;
   }
   .hero img {
     width: 100%;
-    max-width: 56rem;
-    margin-inline: auto;
     aspect-ratio: 1024 / 668;
     object-fit: cover;
     border: 1px solid var(--line);

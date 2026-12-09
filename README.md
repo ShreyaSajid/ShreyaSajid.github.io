@@ -130,7 +130,7 @@ Text in Markdown.
 <BlogFigure src="/images/blog/my-post/fig.png" alt="What the figure shows" maxWidth="24rem">**Fig 1.** Caption, with a citation [[1]](#ref-1).</BlogFigure>
 ```
 
-`BlogFigure` takes `maxWidth` (so small diagrams aren't blown up) and `wide` (lets a detailed figure break out of the text column). For numbered references, end the post with `<ol class="refs"><li id="ref-1">…</li></ol>` and cite with `[[1]](#ref-1)`; see `data-centric-compression.mdx`. The home page shows the two newest posts; `/blog/` lists them all.
+`BlogFigure` takes `maxWidth` (so small diagrams aren't blown up) and `wide` (lets a detailed figure break out of the text column). For numbered references, end the post with `<ol class="refs"><li id="ref-1">…</li></ol>` and cite with `[[1]](#ref-1)`; see `data-centric-compression.mdx`. `/blog/` lists all posts, newest first.
 
 ## Add a project
 
