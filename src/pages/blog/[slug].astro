@@ -1,5 +1,8 @@
 ---
 import { render } from 'astro:content';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
 import Base from '~/layouts/Base.astro';
 import Icon from '~/components/Icon.astro';
 import { getPosts, readingTime, type Post } from '~/lib/blog';
@@ -15,6 +18,12 @@ const { post } = Astro.props as { post: Post };
 const d = post.data;
 const { Content } = await render(post);
 const thumb = isSet(d.thumbnail) ? d.thumbnail : undefined;
+// Real size of the thumbnail, so it keeps its own proportions without a layout shift.
+let thumbW: number | undefined;
+let thumbH: number | undefined;
+if (thumb?.startsWith('/') && existsSync(join(process.cwd(), 'public', thumb))) {
+  ({ width: thumbW, height: thumbH } = await sharp(join(process.cwd(), 'public', thumb)).metadata());
+}
 ---
 <Base title={d.title} description={d.description} type="article" image={thumb} imageAlt={d.thumbnailAlt}>
   <Fragment slot="head">
@@ -38,7 +47,7 @@ const thumb = isSet(d.thumbnail) ? d.thumbnail : undefined;
 
     {thumb && (
       <div class="wrap hero">
-        <img src={thumb} alt={d.thumbnailAlt ?? ''} loading="eager" decoding="async" />
+        <img src={thumb} alt={d.thumbnailAlt ?? ''} width={thumbW} height={thumbH} loading="eager" decoding="async" />
       </div>
     )}
 
@@ -82,8 +91,7 @@ const thumb = isSet(d.thumbnail) ? d.thumbnail : undefined;
   }
   .hero img {
     width: 100%;
-    aspect-ratio: 1024 / 668;
-    object-fit: cover;
+    height: auto;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
   }
@@ -100,6 +108,28 @@ const thumb = isSet(d.thumbnail) ? d.thumbnail : undefined;
   }
   .post-body :global(li + li) {
     margin-top: 0.3em;
+  }
+  .post-body :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+  .post-body :global(th),
+  .post-body :global(td) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .post-body :global(th) {
+    font-weight: 600;
+    border-bottom-color: var(--line-strong);
+  }
+  .post-body :global(h3) {
+    font-size: var(--step-1);
+    margin-top: var(--space-6);
   }
   .post-body :global(.refs) {
     font-size: var(--step--1);
