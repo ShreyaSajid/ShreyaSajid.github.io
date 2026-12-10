@@ -74,7 +74,7 @@ In RVQ, each stage cleans up the mistakes of the stage before. Two codebooks wit
 - We want to compress it to low bitrates so it can be sent and stored cheaply.
 - RVQ gives us a compact, coarse-to-fine way to turn continuous values into a few small integers.
 
-Squeeze the signal down, quantize it, rebuild it on the other side... that sounds a lot like an **autoencoder**.
+Squeeze the signal down, quantize it, rebuild it on the other side... that sounds a lot like an **autoencoder**...right?
 
 ## Neural codecs
 
@@ -82,7 +82,7 @@ Neural codecs put these pieces together. They keep RVQ, but replace the hand-cra
 
 <BlogFigure wide src="/images/blog/speech-tokenization-blog2/rvq_vae.png" alt="An audio waveform passes through a neural network encoder. Three quantizer stages follow in sequence; each picks a codebook entry, subtracts it, and passes the remainder to the next stage. Each stage outputs a row of integer codes.">**Fig 4.** An RVQ autoencoder. Each stage quantizes what the previous stage missed, and outputs a code.</BlogFigure>
 
-The general recipe (Fig. 4) builds on VQ-VAE [[3]](#ref-3). An encoder compresses the audio into a short sequence of vectors, a stack of RVQ stages turns each vector into a few codes, and a decoder turns those codes back into audio. If you squint, it is the 1982 diagram with neural networks plugged in.
+The general recipe (Fig. 4) builds on VQ-VAE [[3]](#ref-3). An encoder compresses the audio into a short sequence of vectors, a stack of RVQ stages turns each vector into a few codes, and a decoder turns those codes back into audio. If you squint, it is basically what we learned in the previous RVQ section with neural networks plugged in.
 
 **SoundStream** (Google, 2021) [[4]](#ref-4) was one of the first to make this work really well. Its encoder takes 24 kHz audio and shrinks the time axis by 320×, leaving just 75 vectors (or *frames*) per second. It also adds a **discriminator** during training: a second network that tries to tell real audio from rebuilt audio. This pushes the codec to produce audio that *sounds* natural, not just audio that is numerically close. During training, SoundStream also randomly drops the last few RVQ stages, so a single model works at many different bitrates. **EnCodec** (Meta, 2022) [[5]](#ref-5) follows a very similar recipe, supports 24 and 48 kHz audio, and adds LSTM layers to better model longer stretches of sound.
 
@@ -112,7 +112,7 @@ There is one wrinkle, though. Text gives you one token per step, but a codec giv
 
 ### Not all tokens sound the same
 
-Codec tokens are great at capturing *how* something sounds: the voice, the recording quality, the background noise. But they are not so good at capturing *what* is being said. They are often called **acoustic tokens**. Another family, **semantic tokens**, comes from clustering the features of self-supervised speech models. These tokens follow the content of speech much more closely, but throw away a lot of the detail you need to rebuild the sound.
+Codec tokens are great at capturing *how* something sounds: the voice, the recording quality, the background noise. In today's literature, these are often referred to as **acoustic tokens**. But they are not so good at capturing *what* is being said. Another family, **semantic tokens**, comes from clustering the features of self-supervised speech models. These tokens follow the content of speech much more closely, but throw away a lot of the detail you need to rebuild the sound.
 
 AudioLM [[8]](#ref-8) showed that you can get the best of both: first generate semantic tokens to plan *what* to say, then generate acoustic tokens to decide *how* it sounds. Newer codecs like Mimi, used in the Moshi speech assistant [[9]](#ref-9), go one step further. They train the first RVQ stage to carry semantic information, and run at just 12.5 frames per second, which makes the token sequence far shorter.
 
@@ -120,9 +120,9 @@ The bigger point is this: **once speech is tokenized, we can bring the whole LLM
 
 ## Closing thoughts
 
-The tokens inside today's speech LLMs carry decades of design decisions. They are shaped by what our ears can and cannot hear, by how predictable sound is over time, and by a quantization trick from 1982.
+The tokens inside today's speech LLMs carry decades of design decisions. They are shaped by what our ears can and cannot hear, by how predictable sound is over time, and by a quantization trick from the 1900s :).
 
-They also come with a cost. People speak at roughly two to three words per second, which is only a handful of text tokens. The same second of audio can easily become a hundred tokens or more with a modern codec, and several hundred with older ones. That is a lot for a model to read, which is exactly why reducing the number of tokens a model has to process matters so much (the topic of my [previous post](/blog/data-centric-compression/)).
+They also come with a cost. People speak at roughly two to three words per second, which is only a handful of text tokens. The same second of audio can easily become a hundred tokens or more with a modern codec, and several hundred with older ones. That is a lot for a model to process, which is exactly why reducing the number of tokens a model has to process matters so much (the topic of my [previous post](/blog/data-centric-compression/)).
 
 ## References
 
