@@ -12,37 +12,36 @@ tags:
 
 import BlogFigure from '~/components/BlogFigure.astro';
 
-*This post is based on a talk I gave at AMOR/e Society Talks #4 in October 2026. Both the talk and this post are largely inspired by the video [Can Speech Be Tokenized Like Text? A Brief Exploration of Neural Codec Models](https://www.youtube.com/watch?v=eWAJZfD-aR0), which I highly recommend watching. Fair warning: there is a little more history here than usual, but I think it is useful context for where speech models are headed.*
+*This post is based on a talk I gave at AMOR/e Society Talks #4 in October 2026. Both the talk and this post are largely inspired by the video [Can Speech Be Tokenized Like Text? A Brief Exploration of Neural Codec Models](https://www.youtube.com/watch?v=eWAJZfD-aR0), which I highly recommend watching if you're interest in this topic :) Fair warning: there is a little more history here than usual, but I think it is useful context for where speech models are headed.*
 
 Today's speech LLMs don't listen to sound the way we do. They read it as a sequence of **tokens**, the same way a text LLM reads words. So a natural question is: where do those tokens come from?
 
-The short answer is **codecs**. The longer answer is that the ideas behind those codecs are decades old. To understand how a modern model turns speech into tokens, it helps to start at the very beginning, with a waveform.
+The short answer is codecs. The longer answer is that the ideas behind those codecs are decades old. To understand how a modern model turns speech into tokens, it helped me to start at the very beginning, with a waveform.
 
 ## What is a codec?
 
 A codec is a **co**der-**dec**oder (or **co**mpressor-**dec**ompressor). It takes audio in, turns it into something smaller, and turns that back into audio on the other side.
 
-You already use them every day. **MP3** and **AAC** are *lossy* codecs: they throw some information away, and the audio you get back is not exactly the original. **FLAC** is *lossless*: what comes out is bit-for-bit identical to what went in. Every voice call and video meeting you join runs through a speech codec too.
+We already use them every day. **MP3** and **AAC** are *lossy* codecs: they throw some information away, and the audio you get back is not exactly the original. **FLAC** is *lossless*: what comes out is bit-for-bit identical to what went in. Every voice call and video meeting we join runs through a speech codec too.
 
 Why do we need them? Because raw audio is a firehose. Digital audio stores the waveform as a long list of numbers, called **samples**, taken many times per second. A rule of thumb (the Nyquist rate) says you need to sample at least twice as fast as the highest frequency you want to keep. That's why:
 
-- A **CD** samples 44,100 times per second, with 16 bits per sample and two channels. That's about **1,411 kbps**.
-- A **phone line** keeps only the frequencies that matter most for speech, sampling 8,000 times per second at 8 bits. That's still **64 kbps**.
-- A typical **speech dataset** at 16,000 samples per second and 16 bits sits at **256 kbps**.
-
-Even the humble phone call sends 64,000 bits every second just to carry someone's voice. The good news is that much of this data is redundant, and codecs exploit that redundancy in two places: **frequency** and **time**.
+- A **CD** sends about **1.4 million bits** every second.
+- Even a **phone call**, which keeps only the frequencies that matter most for speech, needs **64,000 bits** every second.
+ 
+The good news is that much of this data is redundant, and codecs exploit that redundancy in two places: **frequency** and **time**.
 
 ## Redundancy in frequency: what we can't hear
 
-**Psychoacoustics** is the study of how human hearing works, and where it fails. We can only hear roughly 20 Hz to 20 kHz, and that range shrinks as we get older. We are also much more sensitive to some frequencies (around a few kHz, where a lot of speech lives) than others. Any sound we can't hear is a waste of bits.
+**Psychoacoustics** is the study of how human hearing works, and where it fails. We can only hear roughly 20 Hz to 20 kHz, and that range shrinks as we get older. We are also much more sensitive to some frequencies (around a few kHz, where a lot of speech lives) than others. Any sound we as humans can't hear is probably a waste of bits.
 
 A more interesting limit is **auditory masking**. When a loud sound plays, it hides quieter sounds at nearby frequencies.
 
 <BlogFigure src="/images/blog/speech-tokenization-blog2/masking.png" maxWidth="26rem" alt="A bar chart with a tall bar for a loud 2500 Hz tone at relative loudness 100 and a short bar for a quiet 2400 Hz tone at 10. A cloud over the short bar says: masked, you won't hear it.">**Fig 1.** A toy example of auditory masking. A loud tone at 2500 Hz hides a quiet tone at 2400 Hz.</BlogFigure>
 
-You've experienced this. Try having a conversation next to a passing train: the train doesn't make your friend quieter, it just makes their voice impossible to hear. In Fig. 1, a loud tone at 2500 Hz does the same to a quiet tone at 2400 Hz. This was measured carefully as early as the 1950s [[1]](#ref-1): a tone hides its close neighbours, and the effect spreads further towards higher frequencies than lower ones. Masking also works in time. A loud sound can hide quieter sounds that come just after it, and even a few milliseconds before it.
+We've all probably experienced this. For example, when we're having a conversation next to a passing train: the train doesn't make your friend quieter, it just makes their voice impossible to hear. In Fig. 1, a loud tone at 2500 Hz does the same to a quiet tone at 2400 Hz. This was measured carefully as early as the 1950s [[1]](#ref-1): a tone hides its close neighbours, and the effect spreads further towards higher frequencies than lower ones. Masking also works in time. A loud sound can hide quieter sounds that come just after it, and even a few milliseconds before it.
 
-For a codec, the lesson is simple: **don't spend bits on sounds nobody can hear.** This is exactly the trick that makes MP3 so small.
+For a codec, the lesson is: **don't spend bits on sounds we can't possibly hear.** This is exactly the trick that makes MP3 so small.
 
 ## Redundancy in time: what we can predict
 
@@ -50,9 +49,8 @@ Audio also changes fairly smoothly over time. If you know the last few samples, 
 
 <BlogFigure wide src="/images/blog/speech-tokenization-blog2/lpc.png" alt="A sampled waveform drawn as dots. A few highlighted dots are labelled 'last p samples', and the next dot is marked with a question mark and labelled 'next sample?'.">**Fig 2.** Linear predictive coding: guess the next sample from the last *p* samples.</BlogFigure>
 
-That is the idea behind **linear predictive coding (LPC)**. As shown in Fig. 2, we predict each new sample as a weighted sum of the previous *p* samples. Instead of sending the sample itself, we send the prediction weights and the (small) error. If the prediction is good, the error is tiny and needs very few bits.
+That is the idea behind **linear predictive coding (LPC)**. As shown in Fig. 2, we predict each new sample as a weighted sum of the previous *p* samples. Instead of sending the entire sample itself (which would require more bits), we send the prediction weights and the (small) error. If the prediction is good, the error is tiny and needs very few bits.
 
-Think of it like giving directions. Instead of reading out the GPS coordinates of every step, you say "keep walking straight" and only speak up when something changes. LPC works especially well for speech, because the weights roughly describe the shape of the vocal tract, which changes slowly compared to the waveform itself. It has been at the heart of speech coding, including the codecs in our phones, for a long time.
 
 ## Quantization: turning numbers into bits
 
@@ -68,9 +66,7 @@ With 3 bits, we get 8 levels, and each sample snaps to the nearest one (Fig. 3).
 
 In 1982, Juang and Gray proposed a neat fix [[2]](#ref-2). Quantize once with a small codebook. Then look at what's left over (the **residual**) and quantize *that* with a second codebook. Then do it again.
 
-Here is an everyday way to picture it. Say you want to describe a price of €347 using only round numbers. First you say "about €300". The leftover is €47, so you add "plus about €40". The leftover is €7, so you add "plus €7". Each step is coarse on its own, but together they get you exactly there.
-
-That is **residual vector quantization (RVQ)**. Each stage cleans up the mistakes of the stage before. Two codebooks with 1,024 entries each give us over a million possible combinations, but we only ever store 2,048 vectors. Even better, the stages go from coarse to fine. If you need to save bandwidth, you can drop the last few stages and still get a rougher, but recognisable, version of the sound. Keep this idea in mind, because it comes back in a big way.
+In RVQ, each stage cleans up the mistakes of the stage before. Two codebooks with 1,024 entries each give us over a million possible combinations, but we only ever store 2,048 vectors. Even better, the stages go from coarse to fine. If you need to save bandwidth, you can drop the last few stages and still get a rougher, but recognisable, version of the sound. Keep this idea in mind, because it comes back in a big way. :)
 
 ### In summary (for now)
 
